@@ -79,7 +79,7 @@ internal fun downloadSources(url: String, sha256: String?, mode: Int, mirrors: L
 }
 
 internal fun previousTag(storedTag: String?, installedVersionName: String?, releaseTags: List<String>): String? =
-    storedTag ?: installedVersionName?.removePrefix("v")?.let { v -> releaseTags.firstOrNull { it.removePrefix("v") == v } }
+    installedVersionName?.removePrefix("v")?.let { v -> releaseTags.firstOrNull { it.removePrefix("v") == v } } ?: storedTag
 
 internal fun nextPrevious(installedBefore: String?, previous: String?, newTag: String): String? =
     if (installedBefore != null && SelfUpdate.newer(newTag.removePrefix("v"), installedBefore.removePrefix("v"))) previous else null
@@ -478,6 +478,13 @@ object Installer {
             val intent = Intent(appCtx, InstallResultReceiver::class.java).putExtra("appId", target.id).putExtra("apk", file.path).putExtra("goBack", true)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             appCtx.packageManager.packageInstaller.uninstall(target.pkg, PendingIntent.getBroadcast(appCtx, target.id.hashCode(), intent, flags).intentSender)
+            delay(INSTALL_TIMEOUT)
+            fun waiting() = target.id in goBacks && jobs[target.id] == Job.Installing
+            while (waiting() && !onScreen) delay(RECHECK)
+            if (waiting()) {
+                failed(target.id, str(R.string.err_install_timeout))
+                settled(appCtx, target.id)
+            }
         }
     }
 

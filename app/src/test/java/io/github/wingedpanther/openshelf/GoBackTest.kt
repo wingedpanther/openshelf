@@ -7,8 +7,13 @@ import org.junit.Test
 class GoBackTest {
     private val tags = listOf("v1.5.0", "v1.4.2", "1.4.1")
 
-    @Test fun storedTagWins() {
-        assertEquals("v1.4.2", previousTag("v1.4.2", "1.5.0", tags))
+    @Test fun matchingReleaseBeatsStaleStoredTag() {
+        assertEquals("v1.5.0", previousTag("v1.4.2", "1.5.0", tags))
+    }
+
+    @Test fun storedTagUsedWhenNothingMatches() {
+        assertEquals("v1.4.2", previousTag("v1.4.2", "9.9", tags))
+        assertEquals("v1.4.2", previousTag("v1.4.2", null, tags))
     }
 
     @Test fun fallsBackToMatchingReleaseWithOrWithoutV() {
