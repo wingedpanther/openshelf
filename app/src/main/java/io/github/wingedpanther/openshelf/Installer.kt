@@ -78,6 +78,15 @@ internal fun downloadSources(url: String, sha256: String?, mode: Int, mirrors: L
     return if (mode == 2 || preferMirror) viaMirror + url else listOf(url) + viaMirror
 }
 
+internal fun previousTag(storedTag: String?, installedVersionName: String?, releaseTags: List<String>): String? =
+    storedTag ?: installedVersionName?.removePrefix("v")?.let { v -> releaseTags.firstOrNull { it.removePrefix("v") == v } }
+
+internal fun nextPrevious(installedBefore: String?, previous: String?, newTag: String): String? =
+    if (installedBefore != null && SelfUpdate.newer(newTag.removePrefix("v"), installedBefore.removePrefix("v"))) previous else null
+
+internal fun goBackTo(prev: String?, installedVersionName: String?): String? =
+    prev?.takeIf { installedVersionName != null && SelfUpdate.newer(installedVersionName.removePrefix("v"), it.removePrefix("v")) }
+
 object Installer {
     val jobs = mutableStateMapOf<String, Job>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

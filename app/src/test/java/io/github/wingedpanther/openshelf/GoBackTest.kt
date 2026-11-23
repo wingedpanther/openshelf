@@ -1,0 +1,55 @@
+package io.github.wingedpanther.openshelf
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class GoBackTest {
+    private val tags = listOf("v1.5.0", "v1.4.2", "1.4.1")
+
+    @Test fun storedTagWins() {
+        assertEquals("v1.4.2", previousTag("v1.4.2", "1.5.0", tags))
+    }
+
+    @Test fun fallsBackToMatchingReleaseWithOrWithoutV() {
+        assertEquals("v1.5.0", previousTag(null, "1.5.0", tags))
+        assertEquals("v1.5.0", previousTag(null, "v1.5.0", tags))
+        assertEquals("1.4.1", previousTag(null, "1.4.1", tags))
+        assertEquals("1.4.1", previousTag(null, "v1.4.1", tags))
+    }
+
+    @Test fun noMatchOrNothingInstalledGivesNull() {
+        assertNull(previousTag(null, "9.9", tags))
+        assertNull(previousTag(null, null, tags))
+    }
+
+    @Test fun forwardUpdateKeepsTheReplacedTag() {
+        assertEquals("v1.4.2", nextPrevious("1.4.2", "v1.4.2", "v1.5.0"))
+        assertEquals("v1.5.0", nextPrevious("1.5.0", "v1.5.0", "v1.6.0"))
+    }
+
+    @Test fun goingBackOrReinstallingClears() {
+        assertNull(nextPrevious("1.5.0", "v1.4.2", "v1.4.2"))
+        assertNull(nextPrevious("1.5.0", "v1.4.2", "v1.5.0"))
+    }
+
+    @Test fun freshInstallGivesNull() {
+        assertNull(nextPrevious(null, null, "v1.4.2"))
+        assertNull(nextPrevious(null, "v1.3", "v1.4.2"))
+    }
+
+    @Test fun offeredWhenInstalledIsNewer() {
+        assertEquals("v1.4.2", goBackTo("v1.4.2", "1.5.0"))
+        assertEquals("1.4.2", goBackTo("1.4.2", "v1.5.0"))
+    }
+
+    @Test fun notOfferedWhenEqualOrOlder() {
+        assertNull(goBackTo("v1.4.2", "1.4.2"))
+        assertNull(goBackTo("v1.5.0", "1.4.2"))
+    }
+
+    @Test fun notOfferedWithUnknowns() {
+        assertNull(goBackTo(null, "1.5.0"))
+        assertNull(goBackTo("v1.4.2", null))
+    }
+}
