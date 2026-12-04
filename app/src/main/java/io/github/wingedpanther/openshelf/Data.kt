@@ -235,6 +235,9 @@ object CatalogUpdate {
     }.getOrDefault(false)
 }
 
+internal fun githubSha256(asset: JSONObject): String? =
+    asset.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }
+
 object SelfUpdate {
     private const val REPO = "wingedpanther/openshelf"
     private const val CERT = "e574aa49fb0463eaf1229ce48b2ab201b86f806f38bda0e162a057e5b42355c2"
@@ -282,7 +285,7 @@ object SelfUpdate {
             maker = REPO.substringBefore('/'), stars = repo?.optInt("stargazers_count") ?: 0, licence = "GPL-3.0",
             archived = false, streams = false, version = tag, date = date, certSha256 = CERT,
             art = AppArt(null, null, ICON, emptyList()),
-            apks = listOf(Apk(apk.getString("name"), "any", apk.getString("browser_download_url"), apk.getLong("size"))),
+            apks = listOf(Apk(apk.getString("name"), "any", apk.getString("browser_download_url"), apk.getLong("size"), githubSha256(apk))),
             releases = listOf(Release(tag, date)), forkOf = null, parentStars = 0,
         )
     }

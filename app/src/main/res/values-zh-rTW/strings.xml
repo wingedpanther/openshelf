@@ -61,6 +61,7 @@
     <string name="err_conflict">已安裝的副本由他人簽章。請先解除安裝，再從此處安裝。</string>
     <string name="err_storage">這台電視的儲存空間不足。</string>
     <string name="err_incompatible">此版本無法在這台電視上執行。</string>
+    <string name="err_hash">此下載與 Open Shelf 預期的檔案不一致，已被刪除，未安裝任何內容。請再試一次。</string>
     <string name="held_key_changed">此檔案的簽章金鑰與 Open Shelf 為 %1$s 記錄的金鑰不同，已暫停以供審查。</string>
     <string name="held_sibling">這台電視上的 %1$s 是 %2$s 版本。請先解除安裝，再安裝此版本。</string>
     <string name="held_other_build">這台電視上的 %1$s 來自他人的建置版本，Android 無法用此檔案更新它。</string>

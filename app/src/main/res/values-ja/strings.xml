@@ -61,6 +61,7 @@
     <string name="err_conflict">インストール済みのコピーは別の者により署名されています。先にアンインストールしてから、ここからインストールしてください。</string>
     <string name="err_storage">このテレビに十分な空き容量がありません。</string>
     <string name="err_incompatible">このビルドはこのテレビでは動作しません。</string>
+    <string name="err_hash">このダウンロードは Open Shelf が想定していたファイルと一致しなかったため、削除され、何もインストールされませんでした。もう一度試してください。</string>
     <string name="held_key_changed">このファイルは、Open Shelfが%1$s用に記録したものとは異なるキーで署名されています。確認のため保留されています。</string>
     <string name="held_sibling">このテレビの%1$sは%2$sビルドです。先にアンインストールしてから、こちらをインストールしてください。</string>
     <string name="held_other_build">このテレビの%1$sは別の者のビルドから入手したものです。Androidはこのファイルで更新できません。</string>

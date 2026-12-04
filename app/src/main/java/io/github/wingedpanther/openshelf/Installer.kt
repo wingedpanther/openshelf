@@ -21,6 +21,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 sealed interface Job {
     data class Downloading(val done: Long, val total: Long, val speed: Long = 0) : Job {
@@ -49,6 +50,19 @@ internal fun keyStatus(catalogCert: String?, installedCerts: Set<String>, accept
     catalogCert == null || installedCerts.isEmpty() || catalogCert in installedCerts -> KeyStatus.MATCHES
     accepted != null && accepted in installedCerts -> KeyStatus.IGNORED
     else -> KeyStatus.DIFFERS
+}
+
+internal enum class HashCheck { MATCHES, DIFFERS, NOT_LISTED }
+
+internal fun hashCheck(expected: String?, file: File): HashCheck {
+    if (expected.isNullOrBlank()) return HashCheck.NOT_LISTED
+    val md = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buf = ByteArray(64 * 1024)
+        while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+    }
+    val actual = md.digest().joinToString("") { "%02x".format(it) }
+    return if (actual.equals(expected.trim(), ignoreCase = true)) HashCheck.MATCHES else HashCheck.DIFFERS
 }
 
 object Installer {
@@ -117,6 +131,13 @@ object Installer {
         scope.launch {
             try {
                 download(appCtx, apk, file) { done, total, speed -> jobs[app.id] = Job.Downloading(done, total, speed) }
+                jobs[app.id] = Job.Checking
+                if (withContext(Dispatchers.IO) { hashCheck(apk.sha256, file) } == HashCheck.DIFFERS) {
+                    file.delete()
+                    File(file.path + ".part").delete()
+                    jobs[app.id] = Job.Failed(str(R.string.err_hash))
+                    return@launch
+                }
                 place(appCtx, app, file)
             } catch (e: Exception) {
                 jobs[app.id] = Job.Failed(e.message ?: str(R.string.err_generic))

@@ -61,6 +61,7 @@
     <string name="err_conflict">النسخة المثبّتة حالياً موقّعة من مصدر مختلف. احذفها أولاً ثم ثبّتها من هنا.</string>
     <string name="err_storage">لا توجد مساحة تخزين كافية على الشاشة.</string>
     <string name="err_incompatible">هذه النسخة لا تعمل على شاشتك.</string>
+    <string name="err_hash">هذا التنزيل لا يطابق الملف الذي توقعه Open Shelf، لذلك تم حذفه ولم يُثبَّت شيء. حاول مرة أخرى.</string>
     <string name="held_key_changed">توقيع هذا التحديث يختلف عن التوقيع المسجّل لتطبيق %1$s. تم إيقاف التحديث مؤقتاً للمراجعة.</string>
     <string name="held_sibling">تطبيق %1$s المثبّت على الشاشة هو نسخة %2$s. احذفه أولاً ثم ثبّت هذه النسخة.</string>
     <string name="held_other_build">تطبيق %1$s المثبّت حالياً من مطوّر آخر، ونظام أندرويد لا يستطيع تحديثه بهذا الملف.</string>

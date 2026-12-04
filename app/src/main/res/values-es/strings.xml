@@ -61,6 +61,7 @@
     <string name="err_conflict">La copia instalada está firmada por otra persona. Desinstálala primero y después instálala desde aquí.</string>
     <string name="err_storage">No hay suficiente espacio en este televisor.</string>
     <string name="err_incompatible">Esta compilación no funciona en este televisor.</string>
+    <string name="err_hash">Esta descarga no coincide con el archivo que Open Shelf esperaba, así que se eliminó y no se instaló nada. Inténtalo de nuevo.</string>
     <string name="held_key_changed">Este archivo está firmado con una clave distinta de la que Open Shelf registró para %1$s. Retenido para su revisión.</string>
     <string name="held_sibling">La app %1$s de este televisor corresponde a la compilación %2$s. Desinstálala primero y después instala esta.</string>
     <string name="held_other_build">La app %1$s de este televisor procede de una compilación de otra persona. Android no la actualizará con este archivo.</string>

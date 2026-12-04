@@ -61,6 +61,7 @@
     <string name="err_conflict">Die installierte Version wurde von jemand anderem signiert. Deinstalliere sie zuerst und installiere sie dann von hier.</string>
     <string name="err_storage">Nicht genügend Speicherplatz auf diesem TV.</string>
     <string name="err_incompatible">Dieser Build läuft nicht auf diesem TV.</string>
+    <string name="err_hash">Dieser Download stimmte nicht mit der Datei überein, die Open Shelf erwartet hat. Er wurde gelöscht und es wurde nichts installiert. Versuche es erneut.</string>
     <string name="held_key_changed">Diese Datei ist mit einem anderen Schlüssel signiert als von Open Shelf für %1$s erfasst. Zur Überprüfung zurückgehalten.</string>
     <string name="held_sibling">Die Version von %1$s auf diesem TV ist der %2$s-Build. Deinstalliere sie zuerst und installiere dann diese.</string>
     <string name="held_other_build">%1$s auf diesem TV stammt aus einem fremden Build. Android aktualisiert es nicht mit dieser Datei.</string>
