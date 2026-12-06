@@ -415,6 +415,7 @@ private fun Discover(wallId: String, onWall: (String) -> Unit, openApp: (String)
     val first = remember(Prefs.hideStreams) { Catalog.visible.firstOrNull { it.art.banner != null && it.art.wall != null && it.runsHere } ?: Catalog.apps.first() }
     val wall = Catalog.byId(wallId) ?: first
     var browsing by remember { mutableStateOf(false) }
+    val lastTile = remember { mutableStateOf<FocusRequester?>(null) }
     val heroH by animateDpAsState(if (browsing) 150.dp else 268.dp, tween(320), label = "hero")
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 48.dp).height(heroH)) {
@@ -442,7 +443,13 @@ private fun Discover(wallId: String, onWall: (String) -> Unit, openApp: (String)
                         }
                     }
                 }
-                Row(Modifier.padding(top = 13.dp).offset(x = (-4).dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.padding(top = 13.dp).offset(x = (-4).dp)
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown) {
+                            val t = lastTile.value
+                            if (t != null && runCatching { t.requestFocus() }.isSuccess) true else false
+                        } else false
+                    }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Pill(str(R.string.view_app), { openApp(wall.id) }, solid = true, requester = handoff.target)
                     InstallButton(wall, solid = false)
                 }
@@ -461,7 +468,10 @@ private fun Discover(wallId: String, onWall: (String) -> Unit, openApp: (String)
         val rowsState = rememberLazyListState()
         val spec = LocalBringIntoViewSpec.current
         fun tiles(list: List<App>, label: (App) -> String): androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
-            items(list, key = { it.id }) { a -> Tile(a, meta(a).ifEmpty { label(a) }, meta(a).isNotEmpty(), { onWall(a.id) }) { openApp(a.id) } }
+            items(list, key = { it.id }) { a ->
+                val req = remember(a.id) { FocusRequester() }
+                Tile(a, meta(a).ifEmpty { label(a) }, meta(a).isNotEmpty(), { onWall(a.id); lastTile.value = req }, req) { openApp(a.id) }
+            }
         }
         val shelves = buildList {
             add(Shelf(str(R.string.row_tv), str(R.string.row_tv_sub), tiles(tv) { "★ ${Fmt.stars(it.stars)}" }))
