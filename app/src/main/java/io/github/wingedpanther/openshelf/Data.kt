@@ -809,7 +809,7 @@ object Prefs {
         file.edit().putInt("theme", theme).apply()
     }
 
-    val languages = listOf("", "en", "de", "zh-CN", "zh-TW", "ja", "es", "ar")
+    val languages = listOf("", "en", "de", "zh-CN", "zh-TW", "ja", "es", "ar", "ru")
     var language by mutableIntStateOf(0)
         private set
 
