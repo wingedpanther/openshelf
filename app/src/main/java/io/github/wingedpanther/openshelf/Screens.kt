@@ -1837,6 +1837,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     val cache = remember(cacheTick, tick) { Device.cacheBytes(ctx) }
     val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }
     var showDiscord by remember { mutableStateOf(false) }
+    var showCoffee by remember { mutableStateOf(false) }
     var showReport by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
     var showBackup by remember { mutableStateOf(false) }
@@ -1873,6 +1874,8 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
             str(R.string.set_cache_help)) {
             Device.clearCache(ctx); cacheTick++
         },
+        Setting(str(R.string.set_mirror), str(Prefs.mirrorModes[Prefs.mirror]),
+            str(R.string.mirror_help)) { Prefs.nextMirror() },
         Setting(str(R.string.set_phone), str(R.string.phone_value),
             str(R.string.phone_help)) { showPhone = true },
         Setting(str(R.string.set_github), str(if (Prefs.githubToken.isNotEmpty()) R.string.github_on else R.string.github_off),
@@ -1885,6 +1888,8 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
             str(R.string.restore_help)) { showRestore = true },
         Setting(str(R.string.set_discord), str(R.string.discord_value),
             str(R.string.discord_help)) { showDiscord = true },
+        Setting(str(R.string.set_coffee), str(R.string.coffee_value),
+            str(R.string.coffee_help)) { showCoffee = true },
         Setting(str(R.string.set_report), Device.model,
             str(R.string.report_help)) { showReport = true },
         Setting(str(R.string.set_about), str(R.string.about_value, version ?: ""),
@@ -1926,6 +1931,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
         }
     }
     if (showDiscord) DiscordDialog { showDiscord = false }
+    if (showCoffee) CoffeeDialog { showCoffee = false }
     if (showReport) ReportDialog { showReport = false }
     if (showPin) PinSetup { showPin = false }
     if (showBackup) CodesDialog(str(R.string.backup_title), str(R.string.backup_body), backup, "restore") { showBackup = false }
@@ -2220,6 +2226,27 @@ private fun DiscordDialog(onClose: () -> Unit) {
             Image(painterResource(R.drawable.discord_qr), null,
                 Modifier.padding(top = 20.dp).size(220.dp).clip(RoundedCornerShape(12.dp)).align(Alignment.CenterHorizontally))
             T(str(R.string.discord_link), 18.sp, Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally), weight = FontWeight.SemiBold)
+            Row(Modifier.padding(top = 22.dp).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Pill(str(R.string.action_close), onClose, solid = true, requester = closeRequester)
+            }
+            LaunchedEffect(Unit) { runCatching { closeRequester.requestFocus() } }
+        }
+    }
+}
+
+@Composable
+private fun CoffeeDialog(onClose: () -> Unit) {
+    val closeRequester = remember { FocusRequester() }
+    Dialog(onDismissRequest = onClose) {
+        Column(
+            Modifier.width(440.dp).shadow(16.dp, RoundedCornerShape(18.dp))
+                .background(C.Mat, RoundedCornerShape(18.dp)).padding(28.dp),
+        ) {
+            T(str(R.string.set_coffee), 22.sp, weight = FontWeight.SemiBold, tight = true)
+            T(str(R.string.coffee_help), 14.5.sp, Modifier.padding(top = 8.dp), color = C.Ink2)
+            T(str(R.string.discord_body), 14.5.sp, Modifier.padding(top = 6.dp), color = C.Ink2)
+            Qr("https://" + str(R.string.coffee_link), 220.dp, Modifier.padding(top = 20.dp).align(Alignment.CenterHorizontally))
+            T(str(R.string.coffee_link), 18.sp, Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally), weight = FontWeight.SemiBold)
             Row(Modifier.padding(top = 22.dp).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Pill(str(R.string.action_close), onClose, solid = true, requester = closeRequester)
             }

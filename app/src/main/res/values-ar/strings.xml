@@ -240,6 +240,13 @@
     <string name="discord_help">للأسئلة واقتراح التطبيقات وأخبار التحديثات. أما المشاكل البرمجية فتُرسل في صفحة Issues على GitHub.</string>
     <string name="discord_title">انضم لمجتمع Open Shelf على Discord</string>
     <string name="discord_body">امسح الرمز بكاميرا جوالك، أو اكتب الرابط أدناه.</string>
+    <string name="set_coffee">اشترِ لي قهوة</string>
+    <string name="coffee_value">ادعم</string>
+    <string name="coffee_help">Open Shelf مجاني، بلا إعلانات ولا حسابات. إن وفّر عليك الوقت، يمكنك المساهمة.</string>
+    <string name="set_mirror">مرآة التنزيل</string>
+    <string name="mirror_auto">تلقائي</string>
+    <string name="mirror_always">دائمًا</string>
+    <string name="mirror_help">للأماكن التي تكون فيها تنزيلات GitHub بطيئة، مثل الصين. يتحوّل «تلقائي» إلى مرآة عندما يتوقف التنزيل، ويبدأ «دائمًا» بمرآة. يُفحص كل ملف مع ذلك بقيمة SHA-256 الخاصة به. يمكن للمرآة أن ترى التطبيق الذي تنزّله.</string>
     <string name="action_close">إغلاق</string>
     <string name="whats_new">الجديد في %1$s</string>
     <string name="older_title">تثبيت %1$s؟</string>

@@ -805,6 +805,8 @@ def build(work: Path, out_path: Path):
     out = {"generated": TODAY.strftime("%Y-%m-%d"), "apps": apps, "packs": [p for p in packs if p["repos"]]}
     if since:
         out["trendSince"] = since
+    if OVERRIDES.get("mirrors"):
+        out["mirrors"] = OVERRIDES["mirrors"]
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     rooms = {}
     for x in apps:

@@ -248,6 +248,13 @@
     <string name="discord_help">Вопросы, предложения приложений и новости релизов. Об ошибках по-прежнему сообщайте в issues на GitHub.</string>
     <string name="discord_title">Присоединяйтесь к Discord Open Shelf</string>
     <string name="discord_body">Отсканируйте код камерой телефона или введите ссылку ниже.</string>
+    <string name="set_coffee">Угостите меня кофе</string>
+    <string name="coffee_value">Поддержать</string>
+    <string name="coffee_help">Open Shelf бесплатный, без рекламы и аккаунтов. Если он экономит вам время, можете поддержать проект.</string>
+    <string name="set_mirror">Зеркало загрузки</string>
+    <string name="mirror_auto">Авто</string>
+    <string name="mirror_always">Всегда</string>
+    <string name="mirror_help">Для мест, где загрузки с GitHub идут медленно, например в Китае. «Авто» переключается на зеркало, если загрузка зависла, «Всегда» сразу начинает с него. Каждый файл по-прежнему проверяется по SHA-256. Зеркало видит, какое приложение вы скачиваете.</string>
     <string name="action_close">Закрыть</string>
     <string name="whats_new">Что нового в %1$s</string>
     <string name="older_title">Установить %1$s?</string>

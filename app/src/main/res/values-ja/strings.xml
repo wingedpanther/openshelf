@@ -226,6 +226,13 @@
     <string name="discord_help">質問、アプリの提案、リリース情報はこちら。不具合は引き続きGitHubのIssueで報告してください。</string>
     <string name="discord_title">Open ShelfのDiscordに参加</string>
     <string name="discord_body">スマートフォンのカメラでコードを読み取るか、下のリンクを入力してください。</string>
+    <string name="set_coffee">コーヒーをおごる</string>
+    <string name="coffee_value">応援する</string>
+    <string name="coffee_help">Open Shelf は無料で、広告もアカウントもありません。役に立ったら、応援していただけるとうれしいです。</string>
+    <string name="set_mirror">ダウンロードミラー</string>
+    <string name="mirror_auto">自動</string>
+    <string name="mirror_always">常に</string>
+    <string name="mirror_help">中国など、GitHub からのダウンロードが遅い地域向けです。「自動」はダウンロードが止まるとミラーに切り替え、「常に」は最初からミラーを使います。どのファイルも引き続き SHA-256 で確認します。ミラーはどのアプリをダウンロードしたかを見ることができます。</string>
     <string name="action_close">閉じる</string>
     <string name="whats_new">%1$sの新機能</string>
     <string name="older_title">%1$sをインストールしますか？</string>

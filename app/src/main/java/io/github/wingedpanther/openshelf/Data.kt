@@ -93,6 +93,8 @@ object Catalog {
         private set
     var trendSince: String? = null
         private set
+    var mirrors: List<String> = emptyList()
+        private set
 
     suspend fun load(ctx: Context) {
         if (apps.isNotEmpty()) return
@@ -109,6 +111,7 @@ object Catalog {
         }
         generated = root.getString("generated")
         trendSince = root.optString("trendSince").ifEmpty { null }
+        mirrors = root.optJSONArray("mirrors")?.let { m -> (0 until m.length()).map { m.getString(it) } }.orEmpty()
         packs = root.optJSONArray("packs")?.objects()?.map { p ->
             Pack(p.getString("id"), p.getString("title"), p.getJSONArray("repos").let { r -> (0 until r.length()).map { r.getString(it) } }, p.optString("by").ifBlank { null })
         }.orEmpty()
@@ -759,6 +762,19 @@ object Prefs {
     var appSort by mutableIntStateOf(0)
         private set
 
+    val mirrorModes = listOf(R.string.off, R.string.mirror_auto, R.string.mirror_always)
+    var mirror by mutableIntStateOf(0)
+        private set
+
+    fun nextMirror() {
+        mirror = (mirror + 1) % mirrorModes.size
+        file.edit().putInt("mirror", mirror).apply()
+    }
+
+    private fun inChina(): Boolean =
+        java.util.Locale.getDefault().country == "CN" ||
+            java.util.TimeZone.getDefault().id in setOf("Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi", "PRC")
+
     val starSteps = listOf(10, 5, 0)
     var minStars by mutableIntStateOf(10)
         private set
@@ -812,6 +828,7 @@ object Prefs {
         autoCheckSelf = file.getBoolean("autoCheckSelf", true)
         githubToken = file.getString("githubToken", "").orEmpty()
         appSort = file.getInt("appSort", 0).coerceIn(0..2)
+        mirror = file.getInt("mirror", if (inChina()) 1 else 0).coerceIn(mirrorModes.indices)
         language = file.getInt("language", 0).coerceIn(languages.indices)
     }
 

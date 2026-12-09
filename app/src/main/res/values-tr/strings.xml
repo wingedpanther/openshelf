@@ -234,6 +234,13 @@
     <string name="discord_help">Sorular, uygulama önerileri ve sürüm haberleri. Hata bildirimleri yine GitHub sorunları (Issues) üzerinden yapılır.</string>
     <string name="discord_title">Open Shelf Discord\'a Katılın</string>
     <string name="discord_body">Kodu telefonunuzun kamerasıyla tarayın veya aşağıdaki bağlantıyı tarayıcınıza yazın.</string>
+    <string name="set_coffee">Bana bir kahve ısmarla</string>
+    <string name="coffee_value">Destekle</string>
+    <string name="coffee_help">Open Shelf ücretsizdir, reklam ya da hesap yoktur. İşinize yaradıysa katkıda bulunabilirsiniz.</string>
+    <string name="set_mirror">İndirme aynası</string>
+    <string name="mirror_auto">Otomatik</string>
+    <string name="mirror_always">Her zaman</string>
+    <string name="mirror_help">GitHub indirmelerinin yavaş olduğu yerler için, örneğin Çin. Otomatik, indirme takılınca bir aynaya geçer; Her zaman baştan aynayla başlar. Her dosya yine SHA-256 ile kontrol edilir. Ayna hangi uygulamayı indirdiğinizi görebilir.</string>
     <string name="action_close">Kapat</string>
     <string name="whats_new">%1$s sürümündeki yenilikler</string>
     <string name="older_title">%1$s yüklensin mi?</string>

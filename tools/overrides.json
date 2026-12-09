@@ -95,5 +95,9 @@
         "zhanghai/MaterialFiles"
       ]
     }
+  ],
+  "mirrors": [
+    "https://ghfast.top/",
+    "https://ghproxy.net/"
   ]
 }

@@ -70,6 +70,14 @@ internal fun hashCheck(expected: String?, file: File): HashCheck {
     return if (actual.equals(expected.trim(), ignoreCase = true)) HashCheck.MATCHES else HashCheck.DIFFERS
 }
 
+internal val DEFAULT_MIRRORS = listOf("https://ghfast.top/", "https://ghproxy.net/")
+
+internal fun downloadSources(url: String, sha256: String?, mode: Int, mirrors: List<String>, preferMirror: Boolean): List<String> {
+    if (mode == 0 || sha256 == null || !url.startsWith("https://github.com/")) return listOf(url)
+    val viaMirror = mirrors.filter { it.startsWith("https://") }.distinct().map { it.trimEnd('/') + "/" + url }
+    return if (mode == 2 || preferMirror) viaMirror + url else listOf(url) + viaMirror
+}
+
 object Installer {
     val jobs = mutableStateMapOf<String, Job>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -153,8 +161,15 @@ object Installer {
         if (!room(appCtx, app.id, file, apk.size)) return
         jobs[app.id] = Job.Downloading(0, apk.size)
         launchTracked(app.id) {
-            download(appCtx, apk, file) { done, total, speed -> jobs[app.id] = Job.Downloading(done, total, speed) }
+            val show: (Long, Long, Long) -> Unit = { done, total, speed -> jobs[app.id] = Job.Downloading(done, total, speed) }
+            val mirrored = download(appCtx, apk, file, mirrors = true, progress = show)
             jobs[app.id] = Job.Checking
+            if (mirrored && withContext(Dispatchers.IO) { hashCheck(apk.sha256, file) } == HashCheck.DIFFERS) {
+                file.delete()
+                preferMirror = false
+                download(appCtx, apk, file, mirrors = false, progress = show)
+                jobs[app.id] = Job.Checking
+            }
             if (withContext(Dispatchers.IO) { hashCheck(apk.sha256, file) } == HashCheck.DIFFERS) {
                 file.delete()
                 File(file.path + ".part").delete()
@@ -200,6 +215,9 @@ object Installer {
     }
 
     private const val MAX_TRIES = 3
+    private const val SWITCH_AFTER = 2
+    private const val SLOW_WINDOW = 12.0
+    private const val SLOW_SPEED = 48 * 1024.0
     private const val INSTALL_TIMEOUT = 90_000L
     private const val RECHECK = 5_000L
     private const val CONFIRM_GRACE = 8_000L
@@ -217,32 +235,48 @@ object Installer {
     }
 
     private class NonRetryable(msg: String) : IOException(msg)
+    private class TooSlow : IOException("slow")
 
-    private suspend fun download(ctx: Context, apk: Apk, file: File, progress: (Long, Long, Long) -> Unit) {
-        if (file.exists() && file.length() == apk.size) return
+    @Volatile private var preferMirror = false
+
+    private suspend fun download(ctx: Context, apk: Apk, file: File, mirrors: Boolean, progress: (Long, Long, Long) -> Unit): Boolean {
+        if (file.exists() && file.length() == apk.size) return false
         file.parentFile?.mkdirs()
         val part = File(file.path + ".part")
+        val urls = downloadSources(apk.url, apk.sha256, if (mirrors) Prefs.mirror else 0, Catalog.mirrors.ifEmpty { DEFAULT_MIRRORS }, preferMirror)
+        var source = 0
         var attempt = 0
         while (true) {
+            val url = urls[source]
+            val canSwitch = source < urls.lastIndex
             try {
-                downloadAttempt(ctx, apk, part, progress)
+                downloadAttempt(ctx, apk, url, part, canSwitch, progress)
+                if (url != apk.url && apk.size > 0 && part.length() != apk.size) { part.delete(); throw IOException(str(R.string.err_download_http, 200)) }
                 if (!part.renameTo(file)) throw IOException(str(R.string.err_save))
-                return
+                val mirrored = url != apk.url
+                if (Prefs.mirror == 1) preferMirror = mirrored
+                return mirrored
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                if (++attempt >= MAX_TRIES || e is NonRetryable) throw e
+                attempt++
+                if (canSwitch && (e is TooSlow || e is NonRetryable || attempt >= SWITCH_AFTER)) {
+                    source++
+                    attempt = 0
+                    continue
+                }
+                if (attempt >= MAX_TRIES || e is NonRetryable) throw e
                 delay(500L * (1L shl (attempt - 1)))
             }
         }
     }
 
-    private suspend fun downloadAttempt(ctx: Context, apk: Apk, part: File, progress: (Long, Long, Long) -> Unit) {
+    private suspend fun downloadAttempt(ctx: Context, apk: Apk, url: String, part: File, canSwitch: Boolean, progress: (Long, Long, Long) -> Unit) {
         withContext(Dispatchers.IO) {
             val have = part.length()
-            val conn = (URL(apk.url).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = true
-                connectTimeout = 15_000
-                readTimeout = 30_000
+                connectTimeout = if (canSwitch) 8_000 else 15_000
+                readTimeout = if (canSwitch) 10_000 else 30_000
                 setRequestProperty("User-Agent", "OpenShelf (+https://github.com/wingedpanther/openshelf)")
                 if (have > 0) setRequestProperty("Range", "bytes=$have-")
             }
@@ -266,7 +300,8 @@ object Installer {
                 }
                 var done = base
                 var lastShown = base
-                var shownAt = System.nanoTime()
+                val startedAt = System.nanoTime()
+                var shownAt = startedAt
                 var speed = 0.0
                 conn.inputStream.use { input ->
                     FileOutputStream(part, resume).use { out ->
@@ -278,6 +313,8 @@ object Installer {
                             done += n
                             val now = System.nanoTime()
                             val seconds = (now - shownAt) / 1e9
+                            val running = (now - startedAt) / 1e9
+                            if (canSwitch && running >= SLOW_WINDOW && (done - base) / running < SLOW_SPEED) throw TooSlow()
                             if (seconds >= 0.5) {
                                 val recent = (done - lastShown) / seconds
                                 speed = if (speed == 0.0) recent else speed * 0.7 + recent * 0.3

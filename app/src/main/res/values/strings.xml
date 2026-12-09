@@ -234,6 +234,14 @@
     <string name="discord_help">Questions, app suggestions and release news. Bugs still go to GitHub issues.</string>
     <string name="discord_title">Join the Open Shelf Discord</string>
     <string name="discord_body">Scan the code with your phone’s camera, or type the link below.</string>
+    <string name="set_coffee">Buy me a coffee</string>
+    <string name="coffee_value">Support</string>
+    <string name="coffee_help">Open Shelf is free, with no ads and no accounts. If it saves you time, you can chip in.</string>
+    <string name="set_mirror">Download mirror</string>
+    <string name="mirror_auto">Auto</string>
+    <string name="mirror_always">Always</string>
+    <string name="mirror_help">For places where GitHub downloads are slow, like China. Auto switches to a mirror when a download stalls, Always starts with one. Every file is still checked against its SHA-256. The mirror can see which app you download.</string>
+    <string name="coffee_link" translatable="false">buymeacoffee.com/wingedpanther</string>
     <string name="action_close">Close</string>
     <string name="discord_link" translatable="false">discord.gg/DA9tEsHQHf</string>
     <string name="whats_new">What’s new in %1$s</string>

@@ -234,6 +234,13 @@
     <string name="discord_help">Fragen, App-Vorschläge und Neuigkeiten zu Releases. Fehler meldest du weiterhin in den GitHub-Issues.</string>
     <string name="discord_title">Dem Open-Shelf-Discord beitreten</string>
     <string name="discord_body">Scanne den Code mit der Kamera deines Smartphones oder öffne den Link unten.</string>
+    <string name="set_coffee">Spendier mir einen Kaffee</string>
+    <string name="coffee_value">Unterstützen</string>
+    <string name="coffee_help">Open Shelf ist kostenlos, ohne Werbung und ohne Konto. Wenn es dir Zeit spart, kannst du etwas beisteuern.</string>
+    <string name="set_mirror">Download-Spiegel</string>
+    <string name="mirror_auto">Automatisch</string>
+    <string name="mirror_always">Immer</string>
+    <string name="mirror_help">Für Orte, an denen Downloads von GitHub langsam sind, etwa China. Automatisch wechselt zu einem Spiegel, wenn ein Download hängt, Immer startet mit einem. Jede Datei wird weiter anhand ihres SHA-256 geprüft. Der Spiegel sieht, welche App du lädst.</string>
     <string name="action_close">Schließen</string>
     <string name="whats_new">Neu in %1$s</string>
     <string name="older_title">%1$s installieren?</string>

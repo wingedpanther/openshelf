@@ -226,6 +226,13 @@
     <string name="discord_help">提問、推薦應用程式和版本消息都在這裡。問題回報仍請提交到 GitHub Issues。</string>
     <string name="discord_title">加入 Open Shelf 的 Discord</string>
     <string name="discord_body">用手機相機掃描 QR 碼，或輸入下方的連結。</string>
+    <string name="set_coffee">請我喝杯咖啡</string>
+    <string name="coffee_value">支持</string>
+    <string name="coffee_help">Open Shelf 免費，沒有廣告，也不需要帳號。如果它幫你省了時間，可以支持一下。</string>
+    <string name="set_mirror">下載鏡像</string>
+    <string name="mirror_auto">自動</string>
+    <string name="mirror_always">一律</string>
+    <string name="mirror_help">適合 GitHub 下載很慢的地區，例如中國。「自動」會在下載卡住時改用鏡像，「一律」一開始就用鏡像。每個檔案仍會核對 SHA-256。鏡像能看到你下載的是哪個 App。</string>
     <string name="action_close">關閉</string>
     <string name="whats_new">%1$s 更新內容</string>
     <string name="older_title">安裝 %1$s？</string>
