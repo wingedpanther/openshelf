@@ -1532,6 +1532,8 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
     LaunchedEffect(tick, mine) { others = withContext(Dispatchers.IO) { otherApps(ctx, mine.map { it.first.pkg }.toSet()) } }
     var linking by remember { mutableStateOf<Pair<String, String>?>(null) }
     var digest by remember { mutableStateOf<List<App>?>(null) }
+    var notesFor by remember { mutableStateOf<Pair<App, String>?>(null) }
+    val notesScope = rememberCoroutineScope()
     fun state(a: App, i: Installed): State = when {
         Installer.busy(a.id) -> State.Busy
         Installer.jobs[a.id] is Job.Held || keyOf(a, i) == KeyStatus.DIFFERS -> State.Held
@@ -1596,8 +1598,19 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                         State.Held -> str(R.string.held_sub, i.versionName ?: "?")
                         else -> i.versionName ?: ""
                     },
-                    action = if (ManualLinks.has(a.pkg)) {
-                        { ActionPill(str(R.string.link_unlink)) { ManualLinks.remove(ctx, a.pkg) } }
+                    action = if (st == State.Update || ManualLinks.has(a.pkg)) {
+                        {
+                            if (st == State.Update) {
+                                ActionPill(str(R.string.whats_new_short)) {
+                                    notesScope.launch {
+                                        val text = GitHub.release(a.repo, a.version)?.notes?.takeIf { it.isNotBlank() } ?: str(R.string.digest_no_notes)
+                                        notesFor = a to text
+                                    }
+                                }
+                                ActionPill(str(R.string.details)) { openApp(a.id) }
+                            }
+                            if (ManualLinks.has(a.pkg)) ActionPill(str(R.string.link_unlink)) { ManualLinks.remove(ctx, a.pkg) }
+                        }
                     } else null,
                 ) { f ->
                     when (st) {
@@ -1644,6 +1657,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
         }
     }
     digest?.let { DigestDialog(it, openApp) { digest = null } }
+    notesFor?.let { (a, text) -> InfoDialog(str(R.string.whats_new, a.version), text) { notesFor = null } }
     linking?.let { (pkg, label) ->
         LinkDialog(
             pkg = pkg,
