@@ -497,7 +497,7 @@ private fun Discover(wallId: String, onWall: (String) -> Unit, openApp: (String)
                 val spot = "$row:${a.id}"
                 val own = remember(a.id) { FocusRequester() }
                 val req = if (place.spot == spot) handoff.target else own
-                Tile(a, meta(a).ifEmpty { label(a) }, meta(a).isNotEmpty(), { onWall(a.id); lastTile.value = req; place.spot = spot }, req) { openApp(a.id) }
+                Tile(a, meta(a).ifEmpty { label(a) }, meta(a).isNotEmpty(), { onWall(a.id); lastTile.value = own; place.spot = spot }, req) { openApp(a.id) }
             }
         }
         val shelves = buildList {
