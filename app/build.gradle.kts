@@ -17,8 +17,8 @@ android {
         applicationId = "io.github.wingedpanther.openshelf"
         minSdk = 23
         targetSdk = 36
-        versionCode = 24
-        versionName = "0.14.0"
+        versionCode = 25
+        versionName = "0.14.1"
     }
 
     signingConfigs {
