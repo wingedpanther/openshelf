@@ -240,7 +240,7 @@
     <string name="self_update_body">Доступен Open Shelf %2$s. У вас версия %1$s.</string>
     <string name="self_update_later">Позже</string>
     <string name="set_self_update">Проверять обновления Open Shelf</string>
-    <string name="set_self_update_help">При запуске проверяет GitHub на новый релиз Open Shelf. Прежде что-либо скачивать, появится запрос.</string>
+    <string name="set_self_update_help">При запуске и при открытии настроек проверяет GitHub на новый релиз Open Shelf. Прежде чем что-либо скачивать, появится запрос.</string>
     <string name="on">Вкл.</string>
     <string name="off">Выкл.</string>
     <string name="set_discord">Discord</string>

@@ -232,7 +232,7 @@
     <string name="self_update_body">يتوفّر الإصدار %2$s من Open Shelf. إصدارك الحالي %1$s.</string>
     <string name="self_update_later">لاحقاً</string>
     <string name="set_self_update">التحقّق من تحديثات Open Shelf</string>
-    <string name="set_self_update_help">يفحص GitHub عند فتح التطبيق إن نزل إصدار جديد، ويستأذنك قبل تنزيل أي شيء.</string>
+    <string name="set_self_update_help">يفحص GitHub عند فتح التطبيق أو الإعدادات إن نزل إصدار جديد، ويستأذنك قبل تنزيل أي شيء.</string>
     <string name="on">مفعّل</string>
     <string name="off">معطّل</string>
     <string name="set_discord">مجتمع Discord</string>

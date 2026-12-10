@@ -1838,6 +1838,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }
     var showDiscord by remember { mutableStateOf(false) }
     var showCoffee by remember { mutableStateOf(false) }
+    LaunchedEffect(Prefs.autoCheckSelf) { if (Prefs.autoCheckSelf) SelfUpdate.check(ctx, force = true) }
     var showReport by remember { mutableStateOf(false) }
     var showPin by remember { mutableStateOf(false) }
     var showBackup by remember { mutableStateOf(false) }

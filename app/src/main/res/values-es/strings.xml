@@ -208,7 +208,7 @@
     <string name="self_update_body">Open Shelf %2$s está disponible. Tienes la versión %1$s.</string>
     <string name="self_update_later">Más tarde</string>
     <string name="set_self_update">Buscar actualizaciones de Open Shelf</string>
-    <string name="set_self_update_help">Busca una nueva versión de Open Shelf en GitHub al abrir la app. Se solicita confirmación antes de descargar nada.</string>
+    <string name="set_self_update_help">Busca una nueva versión de Open Shelf en GitHub al abrir la app o los Ajustes. Se solicita confirmación antes de descargar nada.</string>
     <string name="on">Activado</string>
     <string name="off">Desactivado</string>
     <string name="set_discord">Discord</string>

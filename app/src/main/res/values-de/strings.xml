@@ -226,7 +226,7 @@
     <string name="self_update_body">Open Shelf %2$s ist verfügbar. Du verwendest %1$s.</string>
     <string name="self_update_later">Später</string>
     <string name="set_self_update">Nach Open-Shelf-Updates suchen</string>
-    <string name="set_self_update_help">Prüft beim Start der App auf GitHub nach einem neuen Open-Shelf-Release. Vor einem Download wirst du gefragt.</string>
+    <string name="set_self_update_help">Prüft beim Start der App und beim Öffnen der Einstellungen auf GitHub nach einem neuen Open-Shelf-Release. Vor einem Download wirst du gefragt.</string>
     <string name="on">Ein</string>
     <string name="off">Aus</string>
     <string name="set_discord">Discord</string>

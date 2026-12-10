@@ -246,6 +246,9 @@ object SelfUpdate {
     private const val CERT = "e574aa49fb0463eaf1229ce48b2ab201b86f806f38bda0e162a057e5b42355c2"
     private const val ICON = "https://raw.githubusercontent.com/$REPO/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
     private const val EVERY = 12 * 60 * 60 * 1000L
+    private const val FORCED_EVERY = 5 * 60 * 1000L
+
+    internal fun fresh(now: Long, at: Long, force: Boolean): Boolean = now - at in 0 until if (force) FORCED_EVERY else EVERY
 
     var app by mutableStateOf<App?>(null)
         private set
@@ -263,10 +266,10 @@ object SelfUpdate {
 
     private fun selfPrefs(ctx: Context) = ctx.getSharedPreferences("self", Context.MODE_PRIVATE)
 
-    suspend fun check(ctx: Context) {
+    suspend fun check(ctx: Context, force: Boolean = false) {
         val prefs = ctx.getSharedPreferences("self", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        val fresh = now - prefs.getLong("at", 0) < EVERY
+        val fresh = fresh(now, prefs.getLong("at", 0), force)
         val cached = prefs.getString("release", null)?.takeIf { fresh }?.let { it to prefs.getString("repo", null) }
         val (release, repo) = cached ?: withContext(Dispatchers.IO) {
             runCatching { fetchText("https://api.github.com/repos/$REPO/releases/latest") to fetchText("https://api.github.com/repos/$REPO") }.getOrNull()

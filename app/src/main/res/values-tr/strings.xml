@@ -226,7 +226,7 @@
     <string name="self_update_body">Open Shelf %2$s mevcut. Şu anki sürümünüz: %1$s.</string>
     <string name="self_update_later">Daha sonra</string>
     <string name="set_self_update">Open Shelf güncellemelerini kontrol et</string>
-    <string name="set_self_update_help">Uygulama açıldığında GitHub\'da yeni bir Open Shelf sürümü olup olmadığını denetler. İndirme başlamadan önce onay istenir.</string>
+    <string name="set_self_update_help">Uygulama ya da Ayarlar açıldığında GitHub\'da yeni bir Open Shelf sürümü olup olmadığını denetler. İndirme başlamadan önce onay istenir.</string>
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
     <string name="set_discord">Discord</string>

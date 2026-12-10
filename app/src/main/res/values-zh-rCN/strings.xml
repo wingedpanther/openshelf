@@ -220,7 +220,7 @@
     <string name="self_update_body">Open Shelf %2$s 已发布。你当前使用的是 %1$s。</string>
     <string name="self_update_later">稍后</string>
     <string name="set_self_update">检查 Open Shelf 更新</string>
-    <string name="set_self_update_help">打开应用时在 GitHub 上检查 Open Shelf 的新版本。下载前会先询问你。</string>
+    <string name="set_self_update_help">打开应用或设置时在 GitHub 上检查 Open Shelf 的新版本。下载前会先询问你。</string>
     <string name="set_discord">Discord</string>
     <string name="discord_value">加入</string>
     <string name="discord_help">提问、推荐应用和版本消息都在这里。问题反馈仍请提交到 GitHub Issues。</string>
