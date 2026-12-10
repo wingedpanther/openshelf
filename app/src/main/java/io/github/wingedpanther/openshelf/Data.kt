@@ -493,6 +493,19 @@ fun abiOf(name: String): String {
     }
 }
 
+internal fun fits(app: App, sdk: Int = Build.VERSION.SDK_INT, abis: List<String> = Build.SUPPORTED_ABIS.toList()): Boolean =
+    (app.minSdk ?: 0) <= sdk && (app.apks.isEmpty() || app.apks.any { it.abi in abis || it.abi == "any" || it.abi == "universal" })
+
+internal fun rankResults(found: List<Pair<App, Boolean>>, fits: (App) -> Boolean): List<Pair<App, Boolean>> {
+    val repos = found.map { it.first.repo }.toSet()
+    return found.sortedWith(
+        compareByDescending<Pair<App, Boolean>> { fits(it.first) }
+            .thenBy { (it.first.forkOf ?: it.first.basedOn) in repos }
+            .thenByDescending { it.second }
+            .thenByDescending { it.first.stars }
+    )
+}
+
 fun unsupported(app: App): String? {
     val sdk = app.minSdk ?: 0
     if (sdk > Build.VERSION.SDK_INT) return str(R.string.unsupported_android, app.name, androidName(sdk), androidName(Build.VERSION.SDK_INT))

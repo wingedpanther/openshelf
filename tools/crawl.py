@@ -239,6 +239,10 @@ TV_HINT = re.compile(r"(^|[-_.])(tv|androidtv|atv|leanback|firetv)([-_.]|$)", re
 ABI_TOKEN = re.compile(r"(^|[-_.])(arm64(?:[-_]?v8a?)?|armeabi(?:[-_]?v7a)?|arm32(?:[-_]?v7a?)?|x86[-_]64|aarch64|armv7a?|armv8a?|arm7|arm|amd64|x64|x86|i686|mips64|mips|universal|all|any)(?=[-_.]|$)", re.I)
 PHONE_HINT = re.compile(r"(^|[-_.])(mobile|phone|wear|auto)([-_.]|$)", re.I)
 
+def squats(package, full):
+    return package.startswith(("com.google.", "com.android.")) and full.split("/")[0].lower() not in ("google", "android")
+
+
 def abi_of(name):
     n = name.lower()
     if "mips" in n:
@@ -248,7 +252,7 @@ def abi_of(name):
             return abi
     if "arm64" in n or "aarch64" in n:
         return "arm64-v8a"
-    if "armv7" in n or "arm32" in n or "armeabi" in n:
+    if "armv7" in n or "arm32" in n or "armeabi" in n or re.search(r"(^|[-_.])(arm|armhf|armel)([-_.]|$)", n):
         return "armeabi-v7a"
     if re.search(r"(^|[-_.])(x64|x86-64|amd64)([-_.]|$)", n):
         return "x86_64"
@@ -704,6 +708,8 @@ def build(work: Path, out_path: Path):
             continue
         m = meta.get(full)
         if not m or full in OVERRIDES.get("hide", []) or JUNK.search(full + " " + (m.get("description") or "")):
+            continue
+        if squats(tv["package"], full):
             continue
         if m.get("variant"):
             source = next((t for t in inspected.get(m["parent"]["nameWithOwner"], []) if t.get("leanback")), {})

@@ -1424,7 +1424,7 @@ private fun search(q: String, streams: Boolean): List<Pair<App, Boolean>> {
             all && a.stars >= Prefs.minStars -> a to false
             else -> null
         }
-    }.sortedWith(compareByDescending<Pair<App, Boolean>> { it.second }.thenByDescending { it.first.stars })
+    }.let { found -> rankResults(found) { fits(it) } }
 }
 
 @Composable
