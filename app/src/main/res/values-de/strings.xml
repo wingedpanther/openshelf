@@ -250,6 +250,7 @@
     <string name="back_title">Zurück zu %1$s?</string>
     <string name="back_body">Android kann nur zurückgehen, indem %1$s %2$s zuerst deinstalliert wird. Dabei werden Daten und Einstellungen gelöscht. Open Shelf lädt zuerst %3$s herunter, deinstalliert dann %2$s und installiert %3$s.</string>
     <string name="back_go">Deinstallieren und zurückgehen</string>
+    <string name="back_cancelled">Open Shelf hat die neuere Version deinstalliert, aber die Installation wurde abgebrochen. Tippe auf Installieren, um die App wiederherzustellen.</string>
     <string name="older_no_apk">Dieses Release enthält keine APK, die Open Shelf installieren kann.</string>
     <string name="older_failed">GitHub konnte nicht erreicht werden. Versuche es in einer Minute erneut.</string>
     <string name="action_cancel">Abbrechen</string>

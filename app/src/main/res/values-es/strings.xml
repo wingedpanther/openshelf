@@ -232,6 +232,7 @@
     <string name="back_title">¿Volver a %1$s?</string>
     <string name="back_body">Android solo puede volver atrás desinstalando primero %1$s %2$s, lo que elimina sus datos y ajustes. Open Shelf descarga primero %3$s, luego desinstala %2$s e instala %3$s.</string>
     <string name="back_go">Desinstalar y volver</string>
+    <string name="back_cancelled">Open Shelf desinstaló la versión más reciente, pero se canceló la instalación. Pulsa Instalar para recuperar la app.</string>
     <string name="older_no_apk">Esta versión no tiene ningún APK que Open Shelf pueda instalar.</string>
     <string name="older_failed">No se ha podido conectar con GitHub. Inténtalo de nuevo en un minuto.</string>
     <string name="action_cancel">Cancelar</string>

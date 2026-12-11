@@ -57,4 +57,32 @@ class GoBackTest {
         assertNull(goBackTo(null, "1.5.0"))
         assertNull(goBackTo("v1.4.2", null))
     }
+
+    @Test fun downgradeOnlyWhenInstalledIsStrictlyNewer() {
+        assertEquals(true, isDowngrade("1.5.0", "v1.4.2"))
+        assertEquals(true, isDowngrade("v1.5.0", "1.4.2"))
+        assertEquals(false, isDowngrade("1.5.0", "v1.5.0"))
+        assertEquals(false, isDowngrade("v1.5.0", "1.5.0"))
+        assertEquals(false, isDowngrade("1.4.2", "v1.5.0"))
+    }
+
+    @Test fun unknownInstalledVersionIsNeverADowngrade() {
+        assertEquals(false, isDowngrade(null, "v1.4.2"))
+    }
+
+    @Test fun uninstallOnlyForSameAppWithLowerVersionCode() {
+        assertEquals(GoBackPlan.UNINSTALL_FIRST, goBackPlan("a.b", "a.b", 41, 42))
+    }
+
+    @Test fun sameOrHigherVersionCodeIsNotUninstalled() {
+        assertEquals(GoBackPlan.INSTALL_DIRECT, goBackPlan("a.b", "a.b", 42, 42))
+        assertEquals(GoBackPlan.INSTALL_DIRECT, goBackPlan("a.b", "a.b", 43, 42))
+        assertEquals(GoBackPlan.INSTALL_DIRECT, goBackPlan("a.b", "a.b", 41, null))
+    }
+
+    @Test fun differentPackageIsRefused() {
+        assertEquals(GoBackPlan.WRONG_APP, goBackPlan("a.b", "c.d", 41, 42))
+        assertEquals(GoBackPlan.WRONG_APP, goBackPlan("a.b", "c.d", 43, 42))
+        assertEquals(GoBackPlan.WRONG_APP, goBackPlan("a.b", null, 41, 42))
+    }
 }

@@ -256,6 +256,7 @@
     <string name="back_title">الرجوع إلى %1$s؟</string>
     <string name="back_body">لا يمكن لنظام Android الرجوع إلا بحذف %1$s %2$s أولاً، مما يحذف بياناته وإعداداته. يحمّل Open Shelf الإصدار %3$s أولاً، ثم يحذف %2$s ويثبّت %3$s.</string>
     <string name="back_go">احذف وارجع</string>
+    <string name="back_cancelled">قام Open Shelf بإلغاء تثبيت الإصدار الأحدث، لكن التثبيت أُلغي. اضغط على تثبيت لإعادة التطبيق.</string>
     <string name="older_no_apk">هذا الإصدار لا يحتوي على ملف APK يمكن للمتجر تثبيته.</string>
     <string name="older_failed">تعذّر الاتصال بـ GitHub. حاول مرة أخرى بعد دقيقة.</string>
     <string name="action_cancel">إلغاء</string>

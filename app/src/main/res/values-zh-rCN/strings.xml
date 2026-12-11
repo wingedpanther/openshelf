@@ -242,6 +242,7 @@
     <string name="back_title">退回到 %1$s？</string>
     <string name="back_body">Android 只能先卸载 %1$s %2$s 才能退回，这会删除它的数据和设置。Open Shelf 会先下载 %3$s，然后卸载 %2$s 并安装 %3$s。</string>
     <string name="back_go">卸载并退回</string>
+    <string name="back_cancelled">Open Shelf 已卸载较新的版本，但安装已被取消。请按“安装”以恢复该应用。</string>
     <string name="older_no_apk">此版本没有 Open Shelf 可以安装的 APK。</string>
     <string name="older_failed">无法连接 GitHub。请稍后再试。</string>
     <string name="action_cancel">取消</string>

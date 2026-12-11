@@ -84,8 +84,19 @@ internal fun previousTag(storedTag: String?, installedVersionName: String?, rele
 internal fun nextPrevious(installedBefore: String?, previous: String?, newTag: String): String? =
     if (installedBefore != null && SelfUpdate.newer(newTag.removePrefix("v"), installedBefore.removePrefix("v"))) previous else null
 
+internal fun isDowngrade(installedVersionName: String?, tag: String): Boolean =
+    installedVersionName != null && SelfUpdate.newer(installedVersionName.removePrefix("v"), tag.removePrefix("v"))
+
 internal fun goBackTo(prev: String?, installedVersionName: String?): String? =
-    prev?.takeIf { installedVersionName != null && SelfUpdate.newer(installedVersionName.removePrefix("v"), it.removePrefix("v")) }
+    prev?.takeIf { isDowngrade(installedVersionName, it) }
+
+internal enum class GoBackPlan { UNINSTALL_FIRST, INSTALL_DIRECT, WRONG_APP }
+
+internal fun goBackPlan(targetPkg: String, filePkg: String?, fileVersionCode: Long, installedVersionCode: Long?): GoBackPlan = when {
+    filePkg != targetPkg -> GoBackPlan.WRONG_APP
+    installedVersionCode != null && fileVersionCode < installedVersionCode -> GoBackPlan.UNINSTALL_FIRST
+    else -> GoBackPlan.INSTALL_DIRECT
+}
 
 object Installer {
     val jobs = mutableStateMapOf<String, Job>()
@@ -449,6 +460,7 @@ object Installer {
     private class Record(val pkg: String, val tag: String, val before: String?, val previous: String?)
     private val records = HashMap<String, Record>()
     private val goBacks = HashMap<String, Pair<App, File>>()
+    private val removed = HashSet<String>()
 
     private fun noteInstall(ctx: Context, target: App, before: Installed?) {
         if (target.pkg == ctx.packageName) return
@@ -472,12 +484,28 @@ object Installer {
                 jobs[target.id] = Job.Held(held.first, held.second)
                 return@launchTracked
             }
-            noteInstall(appCtx, target, Device.installed(appCtx, target.pkg))
+            val pi = withContext(Dispatchers.IO) { appCtx.packageManager.getPackageArchiveInfo(file.path, 0) } ?: throw IOException(str(R.string.err_incompatible))
+            val before = Device.installed(appCtx, target.pkg)
+            val plan = goBackPlan(target.pkg, pi.packageName, androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pi), before?.versionCode)
+            if (plan == GoBackPlan.WRONG_APP) {
+                jobs[target.id] = Job.Failed(str(R.string.held_other_build, target.name))
+                return@launchTracked
+            }
+            noteInstall(appCtx, target, before)
+            if (plan == GoBackPlan.INSTALL_DIRECT) {
+                installFile(appCtx, target, target, file)
+                return@launchTracked
+            }
             goBacks[target.id] = target to file
             jobs[target.id] = Job.Installing
             val intent = Intent(appCtx, InstallResultReceiver::class.java).putExtra("appId", target.id).putExtra("apk", file.path).putExtra("goBack", true)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            appCtx.packageManager.packageInstaller.uninstall(target.pkg, PendingIntent.getBroadcast(appCtx, target.id.hashCode(), intent, flags).intentSender)
+            try {
+                appCtx.packageManager.packageInstaller.uninstall(target.pkg, PendingIntent.getBroadcast(appCtx, target.id.hashCode(), intent, flags).intentSender)
+            } catch (e: Exception) {
+                failed(target.id, e.message ?: str(R.string.err_generic))
+                return@launchTracked
+            }
             delay(INSTALL_TIMEOUT)
             fun waiting() = target.id in goBacks && jobs[target.id] == Job.Installing
             while (waiting() && !onScreen) delay(RECHECK)
@@ -493,12 +521,14 @@ object Installer {
             failed(id, str(R.string.err_generic))
             return
         }
+        removed.add(id)
         launchTracked(id) { installFile(ctx.applicationContext, target, target, file) }
     }
 
     private val direct = HashMap<String, ManualLink>()
 
     fun finished(ctx: Context, id: String) {
+        removed.remove(id)
         jobs.remove(id)
         records.remove(id)?.let { Prefs.setTags(it.pkg, it.tag, nextPrevious(it.before, it.previous, it.tag)) }
         direct.remove(id)?.let { ManualLinks.addInstalled(ctx, it.repo, it.pkg, it.cert, it.tag) }
@@ -508,11 +538,16 @@ object Installer {
     fun failed(id: String, message: String) {
         records.remove(id)
         goBacks.remove(id)
+        removed.remove(id)
         jobs[id] = Job.Failed(message)
         Device.tick++
     }
 
     fun cancelled(id: String) {
+        if (removed.contains(id)) {
+            failed(id, str(R.string.back_cancelled))
+            return
+        }
         records.remove(id)
         goBacks.remove(id)
         if (jobs[id] == Job.Installing) jobs.remove(id)

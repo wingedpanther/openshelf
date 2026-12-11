@@ -1169,7 +1169,7 @@ private fun OlderDialog(app: App, release: Release, installed: Installed?, onClo
         failed = info == null
     }
     val name = release.tag.removePrefix("v")
-    val backwards = installed != null && (installed.versionName == null || !SelfUpdate.newer(name, installed.versionName.removePrefix("v")))
+    val backwards = installed != null && isDowngrade(installed.versionName, release.tag)
     val target = info?.takeIf { it.apks.isNotEmpty() }?.let { app.copy(version = release.tag, versionName = name, date = release.date, apks = it.apks) }
     Dialog(onDismissRequest = onClose) {
         Column(

@@ -242,6 +242,7 @@
     <string name="back_title">%1$sに戻しますか？</string>
     <string name="back_body">Androidでは、先に%1$s %2$sをアンインストールしないと戻せません。アプリのデータと設定は削除されます。Open Shelfはまず%3$sをダウンロードし、%2$sをアンインストールしてから%3$sをインストールします。</string>
     <string name="back_go">アンインストールして戻す</string>
+    <string name="back_cancelled">Open Shelf は新しいバージョンをアンインストールしましたが、インストールはキャンセルされました。「インストール」を押すとアプリを元に戻せます。</string>
     <string name="older_no_apk">このリリースにはOpen ShelfがインストールできるAPKがありません。</string>
     <string name="older_failed">GitHubに接続できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="action_cancel">キャンセル</string>
