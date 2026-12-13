@@ -57,6 +57,18 @@ internal fun keyStatus(catalogCert: String?, installedCerts: Set<String>, accept
     else -> KeyStatus.DIFFERS
 }
 
+internal enum class Risk { ACCESSIBILITY, DEVICE_ADMIN, NOTIFICATIONS, OVERLAY, INSTALL_APPS }
+
+internal fun risksOf(requested: Collection<String>, guarded: Collection<String>): List<Risk> = buildList {
+    if ("android.permission.BIND_ACCESSIBILITY_SERVICE" in guarded) add(Risk.ACCESSIBILITY)
+    if ("android.permission.BIND_DEVICE_ADMIN" in guarded) add(Risk.DEVICE_ADMIN)
+    if ("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" in guarded) add(Risk.NOTIFICATIONS)
+    if ("android.permission.SYSTEM_ALERT_WINDOW" in requested) add(Risk.OVERLAY)
+    if ("android.permission.REQUEST_INSTALL_PACKAGES" in requested) add(Risk.INSTALL_APPS)
+}
+
+internal fun risksToShow(incoming: List<Risk>, installed: List<Risk>?): List<Risk> = if (installed == null) incoming else incoming - installed.toSet()
+
 internal enum class HashCheck { MATCHES, DIFFERS, NOT_LISTED }
 
 internal fun hashCheck(expected: String?, file: File): HashCheck {
