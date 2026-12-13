@@ -35,6 +35,7 @@ sealed interface Job {
     }
     data object Checking : Job
     data object Installing : Job
+    data class Asking(val risks: List<Risk>) : Job
     data class Failed(val message: String) : Job
     data class Held(val message: String, val cert: String? = null) : Job
 }
@@ -57,7 +58,7 @@ internal fun keyStatus(catalogCert: String?, installedCerts: Set<String>, accept
     else -> KeyStatus.DIFFERS
 }
 
-internal enum class Risk { ACCESSIBILITY, DEVICE_ADMIN, NOTIFICATIONS, OVERLAY, INSTALL_APPS }
+enum class Risk { ACCESSIBILITY, DEVICE_ADMIN, NOTIFICATIONS, OVERLAY, INSTALL_APPS }
 
 internal fun risksOf(requested: Collection<String>, guarded: Collection<String>): List<Risk> = buildList {
     if ("android.permission.BIND_ACCESSIBILITY_SERVICE" in guarded) add(Risk.ACCESSIBILITY)
@@ -117,8 +118,25 @@ object Installer {
     val jobs = mutableStateMapOf<String, Job>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val tasks = HashMap<String, kotlinx.coroutines.Job>()
+    private class Resume(val app: App, val file: File, val ask: Boolean)
+    private val resume = HashMap<String, Resume>()
 
-    fun busy(id: String) = jobs[id].let { it is Job.Downloading || it == Job.Checking || it == Job.Installing }
+    fun proceed(ctx: Context, id: String) {
+        val r = resume.remove(id) ?: return
+        val appCtx = ctx.applicationContext
+        jobs[id] = Job.Checking
+        launchTracked(id) { place(appCtx, r.app, r.file, r.ask, confirmed = true) }
+    }
+
+    fun decline(id: String) {
+        resume.remove(id)
+        if (jobs[id] is Job.Asking) {
+            jobs.remove(id)
+            Device.tick++
+        }
+    }
+
+    fun busy(id: String) = jobs[id].let { it is Job.Downloading || it == Job.Checking || it == Job.Installing || it is Job.Asking }
 
     fun cancel(id: String) {
         if (jobs[id] is Job.Installing) return
@@ -219,7 +237,7 @@ object Installer {
         return true
     }
 
-    private suspend fun place(appCtx: Context, app: App, file: File, ask: Boolean = false) {
+    private suspend fun place(appCtx: Context, app: App, file: File, ask: Boolean = false, confirmed: Boolean = false) {
         jobs[app.id] = Job.Checking
         val target = if (app.pkg.isNotEmpty()) app else withContext(Dispatchers.IO) {
             val pi = appCtx.packageManager.getPackageArchiveInfo(file.path, 0) ?: throw IOException(str(R.string.err_incompatible))
@@ -231,6 +249,14 @@ object Installer {
         if (held != null) {
             jobs[app.id] = Job.Held(held.first, held.second)
             return
+        }
+        if (!confirmed) {
+            val risks = withContext(Dispatchers.IO) { risksToShow(Device.archiveRisks(appCtx, file), Device.installedRisks(appCtx, target.pkg)) }
+            if (risks.isNotEmpty()) {
+                resume[app.id] = Resume(app, file, ask)
+                jobs[app.id] = Job.Asking(risks)
+                return
+            }
         }
         noteInstall(appCtx, target, Device.installed(appCtx, target.pkg))
         installFile(appCtx, app.id, target.pkg, file, ask)

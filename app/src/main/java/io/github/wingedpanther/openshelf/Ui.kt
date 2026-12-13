@@ -320,7 +320,7 @@ fun InstallButton(app: App, modifier: Modifier = Modifier, solid: Boolean = true
     val job = Installer.jobs[app.id]
     val ring: Float? = when (job) {
         is Job.Downloading -> job.fraction
-        Job.Checking -> 0.15f
+        Job.Checking, is Job.Asking -> 0.15f
         Job.Installing -> 0.85f
         else -> null
     }
@@ -333,7 +333,7 @@ fun InstallButton(app: App, modifier: Modifier = Modifier, solid: Boolean = true
     }
     val (text, icon) = when {
         job is Job.Downloading -> str(R.string.job_downloading, (job.fraction * 100).toInt()) to null
-        job == Job.Checking -> str(R.string.job_checking) to null
+        job == Job.Checking || job is Job.Asking -> str(R.string.job_checking) to null
         job == Job.Installing -> str(R.string.job_installing) to null
         installed != null && installed.behind(app) -> str(R.string.action_update_size, size) to Icons.Download
         installed != null -> str(R.string.action_open) to Icons.Play

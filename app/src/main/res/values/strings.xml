@@ -374,4 +374,13 @@
     <string name="vt_body_unscanned">Open Shelf hasn’t looked up %1$s on VirusTotal yet. Scan the code with your phone to check it there.</string>
     <string name="upload_note">Sent from your phone</string>
     <string name="prov_virustotal" translatable="false">VirusTotal</string>
+    <string name="risk_title">Before you install %1$s</string>
+    <string name="risk_body">This app can:</string>
+    <string name="risk_footer">Only install it if you trust where it came from.</string>
+    <string name="risk_accessibility">Control your TV: see what’s on screen and press buttons for you</string>
+    <string name="risk_device_admin">Act as a device administrator: lock the TV and be harder to remove</string>
+    <string name="risk_notifications">Read all your notifications</string>
+    <string name="risk_overlay">Draw over other apps, including what you’re watching</string>
+    <string name="risk_install_apps">Install other apps</string>
+    <string name="risk_install">Install</string>
 </resources>

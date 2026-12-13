@@ -264,6 +264,10 @@ fun OpenShelf() {
         )
     }
 
+    Installer.jobs.entries.firstNotNullOfOrNull { (id, job) -> (job as? Job.Asking)?.let { id to it.risks } }?.let { (id, risks) ->
+        RiskDialog(Companion.byId(id)?.name.orEmpty(), risks, onInstall = { Installer.proceed(ctx, id) }, onCancel = { Installer.decline(id) })
+    }
+
     if (Lock.pending.isNotEmpty()) {
         PinDialog(str(R.string.pin_enter), onClose = { Lock.pending.clear() }) { Lock.release() }
     }
@@ -1154,6 +1158,43 @@ private fun PermissionsDialog(known: List<String>, others: Int, onClose: () -> U
                 Pill(str(R.string.action_close), onClose, solid = true, requester = closeRequester)
             }
             LaunchedEffect(Unit) { runCatching { closeRequester.requestFocus() } }
+        }
+    }
+}
+
+@Composable
+private fun RiskDialog(name: String, risks: List<Risk>, onInstall: () -> Unit, onCancel: () -> Unit) {
+    val cancelRequester = remember { FocusRequester() }
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.width(460.dp).shadow(16.dp, RoundedCornerShape(18.dp))
+                .background(C.Mat, RoundedCornerShape(18.dp)).padding(28.dp),
+        ) {
+            T(str(R.string.risk_title, name), 22.sp, weight = FontWeight.SemiBold, tight = true)
+            T(str(R.string.risk_body), 14.5.sp, Modifier.padding(top = 8.dp), color = C.Ink2)
+            risks.forEach { r ->
+                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
+                    Ico(Icons.ShieldAlert, 16.dp, C.Ink)
+                    Spacer(Modifier.width(9.dp))
+                    T(str(when (r) {
+                        Risk.ACCESSIBILITY -> R.string.risk_accessibility
+                        Risk.DEVICE_ADMIN -> R.string.risk_device_admin
+                        Risk.NOTIFICATIONS -> R.string.risk_notifications
+                        Risk.OVERLAY -> R.string.risk_overlay
+                        Risk.INSTALL_APPS -> R.string.risk_install_apps
+                    }), 14.5.sp, color = C.Ink, weight = FontWeight.Medium)
+                }
+            }
+            T(str(R.string.risk_footer), 13.sp, Modifier.padding(top = 14.dp), color = C.Stone)
+            Row(
+                Modifier.padding(top = 22.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Pill(str(R.string.action_cancel), onCancel, requester = cancelRequester)
+                Spacer(Modifier.width(10.dp))
+                Pill(str(R.string.risk_install), onInstall, solid = true, icon = Icons.Download)
+            }
+            LaunchedEffect(Unit) { runCatching { cancelRequester.requestFocus() } }
         }
     }
 }
