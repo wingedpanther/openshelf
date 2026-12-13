@@ -717,7 +717,8 @@ object Device {
         return old?.signatures?.map { sha256(it.toByteArray()) }?.toSet().orEmpty()
     }
 
-    private const val RISK_FLAGS = PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS
+    @Suppress("DEPRECATION") // GET_DISABLED_COMPONENTS is MATCH_DISABLED_COMPONENTS (API 24); same value, and minSdk is 23
+    private const val RISK_FLAGS = PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_DISABLED_COMPONENTS
 
     private fun risks(pi: PackageInfo): List<Risk> = risksOf(
         pi.requestedPermissions.orEmpty().toList(),

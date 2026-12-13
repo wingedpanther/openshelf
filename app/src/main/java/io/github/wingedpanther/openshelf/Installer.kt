@@ -35,7 +35,7 @@ sealed interface Job {
     }
     data object Checking : Job
     data object Installing : Job
-    data class Asking(val risks: List<Risk>) : Job
+    data class Asking(val name: String, val risks: List<Risk>) : Job
     data class Failed(val message: String) : Job
     data class Held(val message: String, val cert: String? = null) : Job
 }
@@ -254,7 +254,7 @@ object Installer {
             val risks = withContext(Dispatchers.IO) { risksToShow(Device.archiveRisks(appCtx, file), Device.installedRisks(appCtx, target.pkg)) }
             if (risks.isNotEmpty()) {
                 resume[app.id] = Resume(app, file, ask)
-                jobs[app.id] = Job.Asking(risks)
+                jobs[app.id] = Job.Asking(target.name, risks)
                 return
             }
         }

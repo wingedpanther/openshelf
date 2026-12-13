@@ -80,6 +80,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -264,8 +265,8 @@ fun OpenShelf() {
         )
     }
 
-    Installer.jobs.entries.firstNotNullOfOrNull { (id, job) -> (job as? Job.Asking)?.let { id to it.risks } }?.let { (id, risks) ->
-        RiskDialog(Companion.byId(id)?.name.orEmpty(), risks, onInstall = { Installer.proceed(ctx, id) }, onCancel = { Installer.decline(id) })
+    Installer.jobs.entries.firstNotNullOfOrNull { (id, job) -> (job as? Job.Asking)?.let { id to it } }?.let { (id, ask) ->
+        key(id) { RiskDialog(ask.name, ask.risks, onInstall = { Installer.proceed(ctx, id) }, onCancel = { Installer.decline(id) }) }
     }
 
     if (Lock.pending.isNotEmpty()) {
@@ -593,7 +594,7 @@ fun AppListDialog(title: String, body: String, apps: List<App>, openApp: (String
                         ) { f ->
                             val label = when {
                                 job is Job.Downloading -> str(R.string.job_downloading, (job.fraction * 100).toInt())
-                                job == Job.Checking || job == Job.Installing -> str(R.string.job_installing)
+                                job == Job.Checking || job == Job.Installing || job is Job.Asking -> str(R.string.job_installing)
                                 job is Job.Failed -> str(R.string.pack_failed)
                                 job is Job.Held -> str(R.string.pack_held)
                                 installed -> str(R.string.status_installed)
@@ -2005,7 +2006,7 @@ private fun PhoneDialog(onClose: () -> Unit) {
                             val job = Installer.jobs[a.id]
                             val line = when (job) {
                                 is Job.Downloading -> str(R.string.job_downloading, (job.fraction * 100).toInt())
-                                Job.Checking, Job.Installing -> str(R.string.job_installing)
+                                Job.Checking, Job.Installing, is Job.Asking -> str(R.string.job_installing)
                                 is Job.Failed -> job.message
                                 else -> if (Device.installedAs(ctx, a) != null) str(R.string.status_installed) else ""
                             }
