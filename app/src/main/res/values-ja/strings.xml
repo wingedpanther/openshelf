@@ -359,4 +359,13 @@
     <string name="vt_body">VirusTotalが%2$sに%1$sを確認しました。%3$s。スマートフォンでコードを読み取ると、レポート全体を表示できます。</string>
     <string name="vt_body_unscanned">Open Shelfはまだ%1$sをVirusTotalで調べていません。スマートフォンでコードを読み取ると、VirusTotalで確認できます。</string>
     <string name="upload_note">スマートフォンから送信</string>
+    <string name="risk_title">%1$sをインストールする前に</string>
+    <string name="risk_body">このアプリにできること：</string>
+    <string name="risk_footer">入手元を信頼できる場合のみインストールしてください。</string>
+    <string name="risk_accessibility">テレビの操作：画面の内容を見て、代わりにボタンを押す</string>
+    <string name="risk_device_admin">デバイス管理者として動作：テレビをロックし、削除しにくくする</string>
+    <string name="risk_notifications">すべての通知を読む</string>
+    <string name="risk_overlay">視聴中の画面を含め、他のアプリの上に表示する</string>
+    <string name="risk_install_apps">他のアプリをインストールする</string>
+    <string name="risk_install">インストール</string>
 </resources>

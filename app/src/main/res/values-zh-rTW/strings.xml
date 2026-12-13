@@ -359,4 +359,13 @@
     <string name="vt_body">VirusTotal 於 %2$s 檢查了 %1$s。%3$s。用手機掃描 QR 碼查看完整報告。</string>
     <string name="vt_body_unscanned">Open Shelf 尚未在 VirusTotal 上查詢 %1$s。用手機掃描 QR 碼即可在那裡檢查。</string>
     <string name="upload_note">從手機傳送</string>
+    <string name="risk_title">安裝 %1$s 之前</string>
+    <string name="risk_body">此應用程式可以：</string>
+    <string name="risk_footer">只有在你信任其來源時才安裝。</string>
+    <string name="risk_accessibility">控制你的電視：查看畫面內容並代你按鍵</string>
+    <string name="risk_device_admin">作為裝置管理員：鎖定電視，且更難解除安裝</string>
+    <string name="risk_notifications">讀取你的所有通知</string>
+    <string name="risk_overlay">顯示在其他應用程式之上，包括你正在觀看的內容</string>
+    <string name="risk_install_apps">安裝其他應用程式</string>
+    <string name="risk_install">安裝</string>
 </resources>

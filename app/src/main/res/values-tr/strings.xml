@@ -368,4 +368,13 @@
     <string name="vt_body">VirusTotal, %1$s dosyasını %2$s tarihinde denetledi. %3$s. Raporun tamamını görmek için kodu telefonunuzla tarayın.</string>
     <string name="vt_body_unscanned">Open Shelf henüz %1$s için VirusTotal kontrolü yapmadı. Orada kontrol etmek için kodu telefonunuzla tarayın.</string>
     <string name="upload_note">Telefonunuzdan gönderildi</string>
+    <string name="risk_title">%1$s yüklemeden önce</string>
+    <string name="risk_body">Bu uygulama şunları yapabilir:</string>
+    <string name="risk_footer">Yalnızca nereden geldiğine güveniyorsanız yükleyin.</string>
+    <string name="risk_accessibility">Televizyonunuzu denetleme: ekrandakileri görme ve sizin yerinize düğmelere basma</string>
+    <string name="risk_device_admin">Cihaz yöneticisi olarak çalışma: televizyonu kilitleme ve kaldırılmasını zorlaştırma</string>
+    <string name="risk_notifications">Tüm bildirimlerinizi okuma</string>
+    <string name="risk_overlay">İzlediğiniz içerik dahil diğer uygulamaların üzerine çizim yapma</string>
+    <string name="risk_install_apps">Başka uygulamalar yükleme</string>
+    <string name="risk_install">Yükle</string>
 </resources>

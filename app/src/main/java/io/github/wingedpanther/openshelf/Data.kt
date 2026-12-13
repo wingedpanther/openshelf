@@ -716,6 +716,20 @@ object Device {
         return old?.signatures?.map { sha256(it.toByteArray()) }?.toSet().orEmpty()
     }
 
+    @Suppress("DEPRECATION") // GET_DISABLED_COMPONENTS is MATCH_DISABLED_COMPONENTS (API 24); same value, and minSdk is 23
+    private const val RISK_FLAGS = PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_DISABLED_COMPONENTS
+
+    private fun risks(pi: PackageInfo): List<Risk> = risksOf(
+        pi.requestedPermissions.orEmpty().toList(),
+        (pi.services.orEmpty().mapNotNull { it.permission } + pi.receivers.orEmpty().mapNotNull { it.permission }),
+    )
+
+    fun archiveRisks(ctx: Context, file: File): List<Risk> =
+        ctx.packageManager.getPackageArchiveInfo(file.path, RISK_FLAGS)?.let { risks(it) }.orEmpty()
+
+    fun installedRisks(ctx: Context, pkg: String): List<Risk>? =
+        runCatching { risks(ctx.packageManager.getPackageInfo(pkg, RISK_FLAGS)) }.getOrNull()
+
     private fun certs(pi: PackageInfo): Set<String> {
         if (Build.VERSION.SDK_INT < 28) {
             @Suppress("DEPRECATION")

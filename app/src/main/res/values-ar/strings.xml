@@ -400,4 +400,13 @@
     <string name="vt_body">فحص VirusTotal الملف %1$s في %2$s. %3$s. امسح الرمز بهاتفك لرؤية التقرير الكامل.</string>
     <string name="vt_body_unscanned">لم يبحث Open Shelf عن %1$s في VirusTotal بعد. امسح الرمز بهاتفك للتحقق منه هناك.</string>
     <string name="upload_note">أُرسل من هاتفك</string>
+    <string name="risk_title">قبل تثبيت %1$s</string>
+    <string name="risk_body">يمكن لهذا التطبيق:</string>
+    <string name="risk_footer">ثبّته فقط إذا كنت تثق بمصدره.</string>
+    <string name="risk_accessibility">التحكم في تلفازك: رؤية ما على الشاشة والضغط على الأزرار نيابةً عنك</string>
+    <string name="risk_device_admin">العمل كمسؤول جهاز: قفل التلفاز ويصعب إزالته</string>
+    <string name="risk_notifications">قراءة جميع إشعاراتك</string>
+    <string name="risk_overlay">الرسم فوق التطبيقات الأخرى، بما في ذلك ما تشاهده</string>
+    <string name="risk_install_apps">تثبيت تطبيقات أخرى</string>
+    <string name="risk_install">تثبيت</string>
 </resources>
