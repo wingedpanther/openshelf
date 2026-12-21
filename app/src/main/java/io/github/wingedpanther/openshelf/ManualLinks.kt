@@ -110,7 +110,7 @@ object ManualLinks {
         }
     }
 
-    internal fun pickApkFromList(apks: List<Apk>, supported: List<String> = android.os.Build.SUPPORTED_ABIS.toList()): Apk? {
+    internal fun pickApkFromList(apks: List<Apk>, supported: List<String> = Prefs.abis()): Apk? {
         for (abi in supported) {
             apks.firstOrNull { it.abi == abi }?.let { return it }
         }

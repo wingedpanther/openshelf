@@ -72,4 +72,23 @@ class AbiTest {
         assertNull(ManualLinks.pickApkFromList(list, listOf("armeabi-v7a")))
         assertNull(ManualLinks.pickApkFromList(emptyList(), listOf("armeabi-v7a")))
     }
+
+    @Test fun aChosenAbiGoesFirstAndTheRestKeepTheirOrder() {
+        val tv = listOf("arm64-v8a", "armeabi-v7a", "armeabi")
+        assertEquals(listOf("armeabi-v7a", "arm64-v8a", "armeabi"), abiOrder("armeabi-v7a", tv))
+        assertEquals(tv, abiOrder("", tv))
+        assertEquals(tv, abiOrder("x86_64", tv))
+    }
+
+    @Test fun choosing32BitPicksThe32BitFileOnA64BitTv() {
+        val a = app(apk("app-arm64-v8a.apk"), apk("app-armeabi-v7a.apk"))
+        assertEquals("app-armeabi-v7a.apk", pickApk(a, abiOrder("armeabi-v7a", listOf("arm64-v8a", "armeabi-v7a"))).name)
+        val only64 = app(apk("app-arm64-v8a.apk"))
+        assertEquals("app-arm64-v8a.apk", pickApk(only64, abiOrder("armeabi-v7a", listOf("arm64-v8a", "armeabi-v7a"))).name)
+    }
+
+    @Test fun abiChoicesStartWithAutomaticAndSkipOldArm() {
+        assertEquals(listOf("", "arm64-v8a", "armeabi-v7a"), abiChoices(listOf("arm64-v8a", "armeabi-v7a", "armeabi")))
+        assertEquals(listOf("", "armeabi-v7a"), abiChoices(listOf("armeabi-v7a", "armeabi")))
+    }
 }

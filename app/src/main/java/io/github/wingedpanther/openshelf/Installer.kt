@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.os.UserManager
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.core.content.FileProvider
@@ -41,6 +42,15 @@ sealed interface Job {
 }
 
 internal enum class SignatureRule { OK, KEY_CHANGED, SIBLING, OTHER_BUILD }
+
+internal enum class Gate { GO, ASK, TRY, BLOCKED }
+
+internal fun installGate(canInstall: Boolean, restricted: Boolean, asked: Boolean): Gate = when {
+    canInstall -> Gate.GO
+    restricted -> Gate.BLOCKED
+    asked -> Gate.TRY
+    else -> Gate.ASK
+}
 
 internal fun signatureRule(catalogCert: String?, fileCerts: Set<String>, installedCerts: Set<String>?, siblingRepo: String?, accepted: String? = null): SignatureRule {
     if (fileCerts.isNotEmpty() && catalogCert != null && catalogCert !in fileCerts && (accepted == null || accepted !in fileCerts)) return SignatureRule.KEY_CHANGED
@@ -166,6 +176,12 @@ object Installer {
         ctx.packageManager.canRequestPackageInstalls()
         else Settings.Secure.getInt(ctx.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
 
+    fun restricted(ctx: Context): Boolean {
+        val um = ctx.getSystemService(UserManager::class.java) ?: return false
+        return um.hasUserRestriction(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES) ||
+            (Build.VERSION.SDK_INT >= 29 && um.hasUserRestriction(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES_GLOBALLY))
+    }
+
     fun openInstallPermission(ctx: Context) {
         val intent = (if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
             else Intent(Settings.ACTION_SECURITY_SETTINGS))
@@ -183,12 +199,29 @@ object Installer {
         launchTracked(app.id) { place(appCtx, app, file, ask = true) }
     }
 
+    private val trying = HashSet<String>()
+    private var ownPkg = ""
+
     private fun allowed(ctx: Context, id: String): Boolean {
-        if (canInstall(ctx)) return true
+        trying.remove(id)
+        ownPkg = ctx.packageName
         val asked = (jobs[id] as? Job.Failed)?.message == str(R.string.err_allow_install)
-        jobs[id] = Job.Failed(if (asked) str(R.string.err_allow_install_stuck, ctx.packageName) else str(R.string.err_allow_install))
-        openInstallPermission(ctx)
-        return false
+        return when (installGate(canInstall(ctx), restricted(ctx), asked)) {
+            Gate.GO -> true
+            Gate.TRY -> {
+                trying.add(id)
+                true
+            }
+            Gate.BLOCKED -> {
+                jobs[id] = Job.Failed(str(R.string.err_install_restricted))
+                false
+            }
+            Gate.ASK -> {
+                jobs[id] = Job.Failed(str(R.string.err_allow_install))
+                openInstallPermission(ctx)
+                false
+            }
+        }
     }
 
     private fun room(ctx: Context, id: String, file: File, size: Long): Boolean {
@@ -575,6 +608,7 @@ object Installer {
     private val direct = HashMap<String, ManualLink>()
 
     fun finished(ctx: Context, id: String) {
+        trying.remove(id)
         removed.remove(id)
         jobs.remove(id)
         records.remove(id)?.let { Prefs.setTags(it.pkg, it.tag, nextPrevious(it.before, it.previous, it.tag)) }
@@ -586,11 +620,15 @@ object Installer {
         records.remove(id)
         goBacks.remove(id)
         removed.remove(id)
-        jobs[id] = Job.Failed(message)
+        jobs[id] = Job.Failed(if (trying.remove(id)) str(R.string.err_allow_install_stuck, ownPkg) else message)
         Device.tick++
     }
 
     fun cancelled(id: String) {
+        if (id in trying) {
+            failed(id, str(R.string.err_generic))
+            return
+        }
         if (removed.contains(id)) {
             failed(id, str(R.string.back_cancelled))
             return

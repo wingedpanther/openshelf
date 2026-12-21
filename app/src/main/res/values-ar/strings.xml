@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">اسمح لتطبيق Open Shelf بتثبيت التطبيقات، ثم اضغط «تثبيت» مرة أخرى.</string>
     <string name="err_allow_install_stuck">إذا لم يعمل زر السماح، نفّذ هذا الأمر من الكمبيوتر: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">هذه الشاشة مضبوطة لحظر التطبيقات من خارج متجرها. قد يكون السبب الرقابة الأبوية أو ملف تعريف للأطفال أو سياسة الجهاز. أوقف ذلك من إعدادات الشاشة، ثم اضغط «تثبيت» مرة أخرى.</string>
     <string name="err_generic">حدث خطأ. حاول مرة أخرى.</string>
     <string name="err_download_http">فشل التنزيل (خطأ %1$d). حاول مرة أخرى.</string>
     <string name="err_save">تعذّر حفظ الملف. وفّر مساحة ثم حاول مرة أخرى.</string>
@@ -204,10 +205,12 @@
     <string name="set_install">السماح لـ Open Shelf بتثبيت التطبيقات</string>
     <string name="allowed">مسموح</string>
     <string name="not_allowed">غير مسموح بعد</string>
+    <string name="blocked_here">محظور على هذه الشاشة</string>
     <string name="set_install_help">يطلب منك النظام السماح مرة واحدة فقط. بعدها يستطيع المتجر تثبيت التطبيقات وتحديثها، مع بقاء شاشة التأكيد عند كل تثبيت.</string>
     <string name="set_apk">نوع ملف التثبيت (APK)</string>
     <string name="apk_auto">تلقائي · %1$s</string>
     <string name="set_apk_help">كثير من التطبيقات توفّر أكثر من ملف حسب معالج الشاشة. يختار Open Shelf الملف المناسب لشاشتك تلقائياً. المدعوم هنا: %1$s.</string>
+    <string name="set_apk_help_pick">كثير من التطبيقات توفّر أكثر من ملف حسب معالج الشاشة. يختار Open Shelf الملف المناسب لشاشتك تلقائياً. اضغط OK لتختار بنفسك. بعض الأجهزة القديمة تعمل أفضل مع تطبيقات 32 بت. المدعوم هنا: %1$s.</string>
     <string name="set_key">إذا تغيّر توقيع التطبيق</string>
     <string name="set_key_value">إيقاف التحديث مؤقتاً</string>
     <string name="set_key_help">كل إصدار يوقّعه مطوّره. إذا نزل تحديث بتوقيع مختلف، يحتفظ المتجر بنسختك الحالية ولا يثبّته حمايةً لك. للسماح بتطبيق واحد رغم ذلك، افتح صفحته واختر «تجاهل لهذا التطبيق».</string>

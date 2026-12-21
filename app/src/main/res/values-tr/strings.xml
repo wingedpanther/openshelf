@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Open Shelf\'in uygulama yüklemesine izin verin, ardından tekrar Yükle\'ye basın.</string>
     <string name="err_allow_install_stuck">Anahtar açılmıyorsa bilgisayardan şu komutu çalıştırın: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">Bu TV, kendi mağazası dışından gelen uygulamaları engelliyor. Ebeveyn denetimi, çocuk profili veya bir cihaz politikası buna yol açabilir. Bunu TV ayarlarından kapatın, ardından tekrar Yükle\'ye basın.</string>
     <string name="err_generic">Bir sorun oluştu. Tekrar deneyin.</string>
     <string name="err_download_http">İndirme başarısız oldu (HTTP %1$d). Tekrar deneyin.</string>
     <string name="err_save">Hafızada hiç yer kalmamış. Kullanmadığınız uygulamaları silip tekrar deneyin.</string>
@@ -198,10 +199,12 @@
     <string name="set_install">Open Shelf üzerinden uygulama yükleme</string>
     <string name="allowed">İzin verildi</string>
     <string name="not_allowed">Henüz izin verilmedi</string>
+    <string name="blocked_here">Bu TV\'de engelli</string>
     <string name="set_install_help">Android buna bir kez izin vermenizi ister. Ardından Open Shelf uygulamaları yükleyebilir ve güncelleyebilir; her yüklemede sizden onay istenir.</string>
     <string name="set_apk">APK türü</string>
     <string name="apk_auto">Otomatik · %1$s</string>
     <string name="set_apk_help">Birçok uygulama her yonga türü için farklı bir dosya yayınlar. Open Shelf bu TV\'ye en uygun olanı seçer. Desteklenen: %1$s.</string>
+    <string name="set_apk_help_pick">Birçok uygulama her yonga türü için farklı bir dosya yayınlar. Open Shelf bu TV\'ye en uygun olanı seçer. Kendiniz seçmek için OK\'e basın. Bazı eski kutular 32 bit uygulamalarla daha iyi çalışır. Desteklenen: %1$s.</string>
     <string name="set_key">Uygulamanın imzalama anahtarı değişirse</string>
     <string name="set_key_value">Güncellemeyi beklet</string>
     <string name="set_key_help">Her sürüm geliştiricisi tarafından imzalanır. Yeni bir dosya başkası tarafından imzalanmışsa Open Shelf mevcut sürümünüzü korur ve yenisini yüklemez. Yine de izin vermek için uygulamanın sayfasını açıp Bu uygulama için yoksay\'ı seçin.</string>

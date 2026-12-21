@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Erlaube Open Shelf, Apps zu installieren, und drücke dann erneut auf Installieren.</string>
     <string name="err_allow_install_stuck">Lässt sich der Schalter nicht aktivieren, führe dies am Computer aus: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">Dieser TV blockiert Apps, die nicht aus seinem eigenen Store kommen. Das kann an der Kindersicherung, einem Kinderprofil oder einer Geräterichtlinie liegen. Schalte das in den Einstellungen des TVs aus und drücke dann erneut auf Installieren.</string>
     <string name="err_generic">Etwas ist schiefgelaufen. Versuche es erneut.</string>
     <string name="err_download_http">Download fehlgeschlagen (HTTP %1$d). Versuche es erneut.</string>
     <string name="err_save">Download konnte nicht gespeichert werden. Schaffe etwas Speicherplatz frei und versuche es erneut.</string>
@@ -198,10 +199,12 @@
     <string name="set_install">Apps aus Open Shelf installieren</string>
     <string name="allowed">Erlaubt</string>
     <string name="not_allowed">Noch nicht erlaubt</string>
+    <string name="blocked_here">Auf diesem TV gesperrt</string>
     <string name="set_install_help">Android fragt einmalig nach dieser Berechtigung. Danach kann Open Shelf Apps installieren und aktualisieren; jede Installation fragt weiterhin nach einer Bestätigung.</string>
     <string name="set_apk">APK-Typ</string>
     <string name="apk_auto">Automatisch · %1$s</string>
     <string name="set_apk_help">Viele Apps veröffentlichen für jeden Chiptyp eine eigene Datei. Open Shelf wählt die passende für diesen TV aus. Hier unterstützt: %1$s.</string>
+    <string name="set_apk_help_pick">Viele Apps veröffentlichen für jeden Chiptyp eine eigene Datei. Open Shelf wählt die passende für diesen TV aus. Drücke OK, um selbst eine zu wählen. Manche älteren Boxen laufen mit 32-Bit-Apps besser. Hier unterstützt: %1$s.</string>
     <string name="set_key">Bei neuem Signaturschlüssel</string>
     <string name="set_key_value">Update zurückhalten</string>
     <string name="set_key_help">Jedes Release wird von den Entwicklern signiert. Wenn eine neue Datei von jemand anderem signiert ist, behält Open Shelf die aktuelle Version und installiert sie nicht. Um eine App trotzdem zuzulassen, öffne ihre Seite und wähle „Für diese App ignorieren“.</string>

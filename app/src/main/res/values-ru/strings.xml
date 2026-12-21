@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Разрешите Open Shelf устанавливать приложения, затем снова нажмите «Установить».</string>
     <string name="err_allow_install_stuck">Если переключатель не включается, выполните с компьютера команду: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">Этот ТВ блокирует приложения не из своего магазина. Так бывает из-за родительского контроля, детского профиля или политики устройства. Отключите это в настройках ТВ, затем снова нажмите «Установить».</string>
     <string name="err_generic">Что-то пошло не так. Попробуйте ещё раз.</string>
     <string name="err_download_http">Не удалось загрузить (HTTP %1$d). Попробуйте ещё раз.</string>
     <string name="err_save">Не удалось сохранить загрузку. Освободите место и попробуйте снова.</string>
@@ -212,10 +213,12 @@
     <string name="set_install">Установка приложений из Open Shelf</string>
     <string name="allowed">Разрешено</string>
     <string name="not_allowed">Ещё не разрешено</string>
+    <string name="blocked_here">Заблокировано на этом ТВ</string>
     <string name="set_install_help">Android попросит разрешить это один раз. После этого Open Shelf сможет устанавливать и обновлять приложения, и каждая установка всё равно потребует подтверждения.</string>
     <string name="set_apk">Тип APK</string>
     <string name="apk_auto">Автоматически · %1$s</string>
     <string name="set_apk_help">Многие приложения публикуют отдельный файл для каждого типа чипа. Open Shelf выбирает подходящий для этого ТВ. Поддерживается здесь: %1$s.</string>
+    <string name="set_apk_help_pick">Многие приложения публикуют отдельный файл для каждого типа чипа. Open Shelf выбирает подходящий для этого ТВ. Нажмите OK, чтобы выбрать самому. Некоторые старые приставки лучше работают с 32-битными приложениями. Поддерживается здесь: %1$s.</string>
     <string name="set_key">Если ключ подписи приложения изменится</string>
     <string name="set_key_value">Отложить обновление</string>
     <string name="set_key_help">Каждый релиз подписан его разработчиком. Если новый файл подписан кем-то другим, Open Shelf сохранит текущую версию и не установит его. Чтобы всё же разрешить одно приложение, откройте его страницу и выберите «Игнорировать для этого приложения».</string>

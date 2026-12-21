@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Permite que Open Shelf instale apps y vuelve a pulsar Instalar.</string>
     <string name="err_allow_install_stuck">Si no puedes activar el interruptor, ejecuta esto desde un ordenador: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">Este televisor bloquea las apps que no vienen de su propia tienda. Puede deberse al control parental, a un perfil infantil o a una política del dispositivo. Desactívalo en los ajustes del televisor y vuelve a pulsar Instalar.</string>
     <string name="err_generic">Algo ha salido mal. Inténtalo de nuevo.</string>
     <string name="err_download_http">Error de descarga (HTTP %1$d). Inténtalo de nuevo.</string>
     <string name="err_save">No se ha podido guardar la descarga. Libera espacio e inténtalo de nuevo.</string>
@@ -180,10 +181,12 @@
     <string name="set_install">Instalar apps desde Open Shelf</string>
     <string name="allowed">Permitido</string>
     <string name="not_allowed">Aún no permitido</string>
+    <string name="blocked_here">Bloqueado en este televisor</string>
     <string name="set_install_help">Android te pide que lo permitas una vez. Después, Open Shelf puede instalar y actualizar apps, y cada instalación sigue pidiendo confirmación.</string>
     <string name="set_apk">Tipo de APK</string>
     <string name="apk_auto">Automático · %1$s</string>
     <string name="set_apk_help">Muchas apps publican un archivo distinto para cada tipo de procesador. Open Shelf elige el adecuado para este televisor. Compatibles aquí: %1$s.</string>
+    <string name="set_apk_help_pick">Muchas apps publican un archivo distinto para cada tipo de procesador. Open Shelf elige el adecuado para este televisor. Pulsa OK para elegirlo tú. Algunos equipos antiguos funcionan mejor con apps de 32 bits. Compatibles aquí: %1$s.</string>
     <string name="set_key">Si cambia la clave de firma de una app</string>
     <string name="set_key_value">Retener la actualización</string>
     <string name="set_key_help">Cada versión está firmada por su desarrollador. Si un archivo nuevo está firmado por otra persona, Open Shelf conserva tu versión actual y no lo instala. Para permitir una app de todos modos, abre su página y elige Ignorar para esta app.</string>

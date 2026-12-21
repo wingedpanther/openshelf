@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Allow Open Shelf to install apps, then press Install again.</string>
     <string name="err_allow_install_stuck">If the switch won’t turn on, run this from a computer: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">This TV is set to block apps from outside its own store. Parental controls, a kids profile or a device policy can do this. Turn it off in the TV’s settings, then press Install again.</string>
     <string name="err_generic">Something went wrong. Try again.</string>
     <string name="err_download_http">Download failed (HTTP %1$d). Try again.</string>
     <string name="err_save">Couldn\'t save the download. Free some space and try again.</string>
@@ -198,10 +199,12 @@
     <string name="set_install">Install apps from Open Shelf</string>
     <string name="allowed">Allowed</string>
     <string name="not_allowed">Not allowed yet</string>
+    <string name="blocked_here">Blocked on this TV</string>
     <string name="set_install_help">Android asks you to allow this once. After that, Open Shelf can install and update apps, and each install still asks you to confirm.</string>
     <string name="set_apk">APK type</string>
     <string name="apk_auto">Automatic · %1$s</string>
     <string name="set_apk_help">Many apps publish a different file for each kind of chip. Open Shelf picks the one that fits this TV. Supported here: %1$s.</string>
+    <string name="set_apk_help_pick">Many apps publish a different file for each kind of chip. Open Shelf picks the one that fits this TV. Press OK to choose one yourself. Some older boxes run 32-bit apps better. Supported here: %1$s.</string>
     <string name="set_key">If an app’s signing key changes</string>
     <string name="set_key_value">Hold the update</string>
     <string name="set_key_help">Every release is signed by its developer. If a new file is signed by someone else, Open Shelf keeps your current version and doesn’t install it. To allow one app anyway, open its page and choose Ignore for this app.</string>

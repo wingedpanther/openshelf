@@ -519,7 +519,13 @@ fun unsupported(app: App): String? {
     return null
 }
 
-fun pickApk(app: App, supported: List<String> = Build.SUPPORTED_ABIS.toList()): Apk {
+internal fun abiOrder(chosen: String, supported: List<String>): List<String> =
+    if (chosen in supported) listOf(chosen) + supported.filter { it != chosen } else supported
+
+internal fun abiChoices(supported: List<String>): List<String> =
+    listOf("") + supported.filter { it in setOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
+
+fun pickApk(app: App, supported: List<String> = Prefs.abis()): Apk {
     for (abi in supported) app.apks.firstOrNull { it.abi == abi }?.let { return it }
     return app.apks.firstOrNull { it.abi == "universal" } ?: app.apks.firstOrNull { it.abi == "any" } ?: app.apks.first()
 }
@@ -783,6 +789,17 @@ object Prefs {
     var hideStreams by mutableStateOf(true)
         private set
 
+    var apkAbi by mutableStateOf("")
+        private set
+
+    fun abis(): List<String> = abiOrder(apkAbi, Build.SUPPORTED_ABIS.toList())
+
+    fun nextApkAbi() {
+        val steps = abiChoices(Build.SUPPORTED_ABIS.toList())
+        apkAbi = steps[(steps.indexOf(apkAbi) + 1) % steps.size]
+        file.edit().putString("apkAbi", apkAbi).apply()
+    }
+
     var autoCheckSelf by mutableStateOf(true)
         private set
 
@@ -880,6 +897,7 @@ object Prefs {
         accent = file.getInt("accent", 0).coerceIn(accents.indices)
         theme = file.getInt("theme", 0).coerceIn(themes.indices)
         hideStreams = file.getBoolean("hideStreams", true)
+        apkAbi = file.getString("apkAbi", "").orEmpty().takeIf { it in abiChoices(Build.SUPPORTED_ABIS.toList()) } ?: ""
         minStars = file.getInt("minStars", 10).takeIf { it in starSteps } ?: 10
         autoCheckSelf = file.getBoolean("autoCheckSelf", true)
         githubToken = file.getString("githubToken", "").orEmpty()

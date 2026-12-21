@@ -1876,6 +1876,8 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     val tick = Device.tick
     var cacheTick by remember { mutableIntStateOf(0) }
     val canInstall = remember(tick) { Installer.canInstall(ctx) }
+    val restricted = remember(tick) { !canInstall && Installer.restricted(ctx) }
+    val canPickAbi = remember { abiChoices(Build.SUPPORTED_ABIS.toList()).size > 2 }
     val cache = remember(cacheTick, tick) { Device.cacheBytes(ctx) }
     val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }
     var showDiscord by remember { mutableStateOf(false) }
@@ -1895,12 +1897,13 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
             str(R.string.set_appearance_help)) { Prefs.nextTheme() },
         Setting(str(R.string.set_language), L.name(Prefs.languages[Prefs.language]),
             str(R.string.set_language_help)) { Prefs.nextLanguage() },
-        Setting(str(R.string.set_install), str(if (canInstall) R.string.allowed else R.string.not_allowed),
-            str(R.string.set_install_help)) {
+        Setting(str(R.string.set_install), str(if (canInstall) R.string.allowed else if (restricted) R.string.blocked_here else R.string.not_allowed),
+            str(if (restricted) R.string.err_install_restricted else R.string.set_install_help)) {
             Installer.openInstallPermission(ctx)
         },
-        Setting(str(R.string.set_apk), str(R.string.apk_auto, abiLabel(Build.SUPPORTED_ABIS.first())),
-            str(R.string.set_apk_help, Build.SUPPORTED_ABIS.joinToString(", "))),
+        Setting(str(R.string.set_apk), if (Prefs.apkAbi.isEmpty()) str(R.string.apk_auto, abiLabel(Build.SUPPORTED_ABIS.first())) else abiLabel(Prefs.apkAbi),
+            str(if (canPickAbi) R.string.set_apk_help_pick else R.string.set_apk_help, Build.SUPPORTED_ABIS.joinToString(", ")),
+            if (canPickAbi) Prefs::nextApkAbi else null),
         Setting(str(R.string.set_key), str(R.string.set_key_value),
             str(R.string.set_key_help)),
         Setting(str(R.string.set_pin), str(if (Lock.on) R.string.on else R.string.off),

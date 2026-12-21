@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">Open Shelfによるアプリのインストールを許可してから、もう一度インストールを押してください。</string>
     <string name="err_allow_install_stuck">スイッチをオンにできない場合は、パソコンから次のコマンドを実行してください: adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">このテレビは、純正ストア以外からのアプリをブロックする設定になっています。ペアレンタルコントロール、キッズプロフィール、またはデバイスのポリシーが原因の場合があります。テレビの設定でオフにしてから、もう一度インストールを押してください。</string>
     <string name="err_generic">問題が発生しました。もう一度お試しください。</string>
     <string name="err_download_http">ダウンロードに失敗しました（HTTP %1$d）。もう一度お試しください。</string>
     <string name="err_save">ダウンロードを保存できませんでした。空き容量を増やしてからもう一度お試しください。</string>
@@ -191,10 +192,12 @@
     <string name="set_install">Open Shelfからアプリをインストール</string>
     <string name="allowed">許可済み</string>
     <string name="not_allowed">まだ許可されていません</string>
+    <string name="blocked_here">このテレビでブロック中</string>
     <string name="set_install_help">Androidは一度だけ許可を求めます。その後Open Shelfはアプリをインストールおよび更新でき、各インストールでは引き続き確認を求めます。</string>
     <string name="set_apk">APKタイプ</string>
     <string name="apk_auto">自動 · %1$s</string>
     <string name="set_apk_help">多くのアプリはチップの種類ごとに異なるファイルを公開しています。Open Shelfはこのテレビに合うものを選びます。ここで対応：%1$s。</string>
+    <string name="set_apk_help_pick">多くのアプリはチップの種類ごとに異なるファイルを公開しています。Open Shelfはこのテレビに合うものを選びます。自分で選ぶにはOKを押してください。古いボックスでは32ビット版の方が快適に動くことがあります。ここで対応：%1$s。</string>
     <string name="set_key">アプリの署名キーが変更された場合</string>
     <string name="set_key_value">更新を保留</string>
     <string name="set_key_help">すべてのリリースは開発者により署名されています。新しいファイルが別の者により署名されている場合、Open Shelfは現在のバージョンを保持し、インストールしません。例外として許可するには、そのアプリのページを開き「このアプリでは無視」を選んでください。</string>

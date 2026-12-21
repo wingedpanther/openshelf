@@ -55,6 +55,7 @@
 
     <string name="err_allow_install">請允許 Open Shelf 安裝應用程式，然後再次按「安裝」。</string>
     <string name="err_allow_install_stuck">如果開關無法開啟，請在電腦上執行：adb shell appops set %1$s REQUEST_INSTALL_PACKAGES allow</string>
+    <string name="err_install_restricted">這台電視設定為封鎖來自其內建商店以外的應用程式。家長監護、兒童設定檔或裝置政策都可能造成這種情況。請在電視設定中關閉它，然後再次按「安裝」。</string>
     <string name="err_generic">發生問題，請再試一次。</string>
     <string name="err_download_http">下載失敗（HTTP %1$d），請再試一次。</string>
     <string name="err_save">無法儲存下載內容，請釋放一些空間後再試一次。</string>
@@ -191,10 +192,12 @@
     <string name="set_install">安裝來自 Open Shelf 的應用程式</string>
     <string name="allowed">已允許</string>
     <string name="not_allowed">尚未允許</string>
+    <string name="blocked_here">此電視已封鎖</string>
     <string name="set_install_help">Android 會要求你允許一次。之後 Open Shelf 即可安裝和更新應用程式，每次安裝仍會要求你確認。</string>
     <string name="set_apk">APK 類型</string>
     <string name="apk_auto">自動 · %1$s</string>
     <string name="set_apk_help">許多應用程式為每種晶片發布不同的檔案。Open Shelf 會選擇適合這台電視的檔案。此處支援：%1$s。</string>
+    <string name="set_apk_help_pick">許多應用程式為每種晶片發布不同的檔案。Open Shelf 會選擇適合這台電視的檔案。按 OK 可自行選擇。一些較舊的盒子執行 32 位元應用程式更順暢。此處支援：%1$s。</string>
     <string name="set_key">如果應用程式的簽章金鑰發生變化</string>
     <string name="set_key_value">暫停更新</string>
     <string name="set_key_help">每個版本都由開發者簽章。如果新檔案由他人簽章，Open Shelf 會保留你目前的版本而不安裝。如需放行某個應用程式，請開啟其頁面並選擇「對此應用程式忽略」。</string>
