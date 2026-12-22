@@ -87,6 +87,8 @@ data class Pack(val id: String, val title: String, val repos: List<String>, val 
 object Catalog {
     var apps by mutableStateOf<List<App>>(emptyList())
         private set
+    var base: List<App> = emptyList()
+        private set
     var packs by mutableStateOf<List<Pack>>(emptyList())
         private set
     var generated: String = ""
@@ -115,7 +117,12 @@ object Catalog {
         packs = root.optJSONArray("packs")?.objects()?.map { p ->
             Pack(p.getString("id"), p.getString("title"), p.getJSONArray("repos").let { r -> (0 until r.length()).map { r.getString(it) } }, p.optString("by").ifBlank { null })
         }.orEmpty()
-        apps = list
+        base = list
+        apps = list.map(Fresh::over)
+    }
+
+    fun refresh() {
+        apps = base.map(Fresh::over)
     }
 
     private fun JSONObject.str(k: String): String? = if (has(k) && !isNull(k)) getString(k) else null

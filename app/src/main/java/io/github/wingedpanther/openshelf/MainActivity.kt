@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
         Prefs.init(this)
         GitHub.init(this)
         ManualLinks.init(this)
+        Fresh.init(this)
         Lock.init(this)
         L.init(this)
         Images.init(this)

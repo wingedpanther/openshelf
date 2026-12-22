@@ -170,6 +170,7 @@ fun OpenShelf() {
         Catalog.load(ctx)
         if (Prefs.autoCheckSelf) SelfUpdate.check(ctx)
         CatalogUpdate.check(ctx)
+        Fresh.check(ctx)
     }
     if (Catalog.apps.isEmpty()) {
         Box(Modifier.fillMaxSize().background(C.Wall), contentAlignment = Alignment.Center) {
