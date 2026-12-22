@@ -80,6 +80,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -262,6 +263,10 @@ fun OpenShelf() {
             onUpdate = { selfDismissed = true; Installer.start(ctx, selfApp) },
             onLater = { selfDismissed = true; SelfUpdate.ignore(ctx, selfApp.version) },
         )
+    }
+
+    Installer.jobs.entries.firstNotNullOfOrNull { (id, job) -> (job as? Job.Asking)?.let { id to it } }?.let { (id, ask) ->
+        key(id) { RiskDialog(ask.name, ask.risks, onInstall = { Installer.proceed(ctx, id) }, onCancel = { Installer.decline(id) }) }
     }
 
     if (Lock.pending.isNotEmpty()) {
@@ -589,7 +594,7 @@ fun AppListDialog(title: String, body: String, apps: List<App>, openApp: (String
                         ) { f ->
                             val label = when {
                                 job is Job.Downloading -> str(R.string.job_downloading, (job.fraction * 100).toInt())
-                                job == Job.Checking || job == Job.Installing -> str(R.string.job_installing)
+                                job == Job.Checking || job == Job.Installing || job is Job.Asking -> str(R.string.job_installing)
                                 job is Job.Failed -> str(R.string.pack_failed)
                                 job is Job.Held -> str(R.string.pack_held)
                                 installed -> str(R.string.status_installed)
@@ -1154,6 +1159,43 @@ private fun PermissionsDialog(known: List<String>, others: Int, onClose: () -> U
                 Pill(str(R.string.action_close), onClose, solid = true, requester = closeRequester)
             }
             LaunchedEffect(Unit) { runCatching { closeRequester.requestFocus() } }
+        }
+    }
+}
+
+@Composable
+private fun RiskDialog(name: String, risks: List<Risk>, onInstall: () -> Unit, onCancel: () -> Unit) {
+    val cancelRequester = remember { FocusRequester() }
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.width(460.dp).shadow(16.dp, RoundedCornerShape(18.dp))
+                .background(C.Mat, RoundedCornerShape(18.dp)).padding(28.dp),
+        ) {
+            T(str(R.string.risk_title, name), 22.sp, weight = FontWeight.SemiBold, tight = true)
+            T(str(R.string.risk_body), 14.5.sp, Modifier.padding(top = 8.dp), color = C.Ink2)
+            risks.forEach { r ->
+                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
+                    Ico(Icons.ShieldAlert, 16.dp, C.Ink)
+                    Spacer(Modifier.width(9.dp))
+                    T(str(when (r) {
+                        Risk.ACCESSIBILITY -> R.string.risk_accessibility
+                        Risk.DEVICE_ADMIN -> R.string.risk_device_admin
+                        Risk.NOTIFICATIONS -> R.string.risk_notifications
+                        Risk.OVERLAY -> R.string.risk_overlay
+                        Risk.INSTALL_APPS -> R.string.risk_install_apps
+                    }), 14.5.sp, color = C.Ink, weight = FontWeight.Medium)
+                }
+            }
+            T(str(R.string.risk_footer), 13.sp, Modifier.padding(top = 14.dp), color = C.Stone)
+            Row(
+                Modifier.padding(top = 22.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Pill(str(R.string.action_cancel), onCancel, requester = cancelRequester)
+                Spacer(Modifier.width(10.dp))
+                Pill(str(R.string.risk_install), onInstall, solid = true, icon = Icons.Download)
+            }
+            LaunchedEffect(Unit) { runCatching { cancelRequester.requestFocus() } }
         }
     }
 }
@@ -1964,7 +2006,7 @@ private fun PhoneDialog(onClose: () -> Unit) {
                             val job = Installer.jobs[a.id]
                             val line = when (job) {
                                 is Job.Downloading -> str(R.string.job_downloading, (job.fraction * 100).toInt())
-                                Job.Checking, Job.Installing -> str(R.string.job_installing)
+                                Job.Checking, Job.Installing, is Job.Asking -> str(R.string.job_installing)
                                 is Job.Failed -> job.message
                                 else -> if (Device.installedAs(ctx, a) != null) str(R.string.status_installed) else ""
                             }

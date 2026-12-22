@@ -387,4 +387,13 @@
     <string name="vt_body">VirusTotal проверил %1$s %2$s. %3$s. Отсканируйте код телефоном, чтобы увидеть полный отчёт.</string>
     <string name="vt_body_unscanned">Open Shelf ещё не проверял %1$s на VirusTotal. Отсканируйте код телефоном, чтобы проверить там.</string>
     <string name="upload_note">Отправлено с вашего телефона</string>
+    <string name="risk_title">Перед установкой %1$s</string>
+    <string name="risk_body">Это приложение может:</string>
+    <string name="risk_footer">Устанавливайте его, только если доверяете источнику.</string>
+    <string name="risk_accessibility">Управлять вашим телевизором: видеть, что на экране, и нажимать кнопки за вас</string>
+    <string name="risk_device_admin">Работать как администратор устройства: блокировать телевизор и мешать своему удалению</string>
+    <string name="risk_notifications">Читать все ваши уведомления</string>
+    <string name="risk_overlay">Отображаться поверх других приложений, в том числе того, что вы смотрите</string>
+    <string name="risk_install_apps">Устанавливать другие приложения</string>
+    <string name="risk_install">Установить</string>
 </resources>

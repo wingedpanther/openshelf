@@ -362,4 +362,13 @@
     <string name="vt_body">VirusTotal 于 %2$s 检查了 %1$s。%3$s。用手机扫描二维码查看完整报告。</string>
     <string name="vt_body_unscanned">Open Shelf 还没有在 VirusTotal 上查询 %1$s。用手机扫描二维码即可在那里检查。</string>
     <string name="upload_note">从手机发送</string>
+    <string name="risk_title">安装 %1$s 之前</string>
+    <string name="risk_body">此应用可以：</string>
+    <string name="risk_footer">只有在你信任其来源时才安装。</string>
+    <string name="risk_accessibility">控制你的电视：查看屏幕内容并替你按键</string>
+    <string name="risk_device_admin">作为设备管理员：锁定电视，且更难卸载</string>
+    <string name="risk_notifications">读取你的所有通知</string>
+    <string name="risk_overlay">显示在其他应用之上，包括你正在观看的内容</string>
+    <string name="risk_install_apps">安装其他应用</string>
+    <string name="risk_install">安装</string>
 </resources>
