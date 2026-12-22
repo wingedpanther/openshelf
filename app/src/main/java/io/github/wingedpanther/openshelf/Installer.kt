@@ -140,6 +140,7 @@ object Installer {
 
     fun decline(id: String) {
         resume.remove(id)
+        trying.remove(id)
         if (jobs[id] is Job.Asking) {
             jobs.remove(id)
             Device.tick++
@@ -175,6 +176,12 @@ object Installer {
     fun canInstall(ctx: Context) = if (Build.VERSION.SDK_INT >= 26) ctx.checkSelfPermission("android.permission.INSTALL_PACKAGES") == PackageManager.PERMISSION_GRANTED ||
         ctx.packageManager.canRequestPackageInstalls()
         else Settings.Secure.getInt(ctx.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
+
+    fun recheck(ctx: Context) {
+        if (!canInstall(ctx)) return
+        val stale = setOf(str(R.string.err_allow_install), str(R.string.err_allow_install_stuck, ctx.packageName))
+        jobs.filterValues { it is Job.Failed && it.message in stale }.keys.forEach { jobs.remove(it) }
+    }
 
     fun restricted(ctx: Context): Boolean {
         val um = ctx.getSystemService(UserManager::class.java) ?: return false

@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Installer.onScreen = true
+        Installer.recheck(this)
         Device.tick++
     }
 
