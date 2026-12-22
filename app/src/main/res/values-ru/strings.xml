@@ -285,6 +285,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">Связать GitHub-репозиторий</string>
     <string name="link_unlink">Разъединить</string>
+    <string name="link_change">Сменить репозиторий</string>
+    <string name="link_now">Сейчас из %1$s</string>
     <string name="link_working">Проверка…</string>
     <string name="unsupported_title">Нельзя установить на этом ТВ</string>
     <string name="unsupported_android">%1$s требует %2$s или новее. На этом ТВ — %3$s.</string>

@@ -263,6 +263,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">GitHubリポジトリをリンク</string>
     <string name="link_unlink">リンク解除</string>
+    <string name="link_change">リポジトリを変更</string>
+    <string name="link_now">現在のリンク先：%1$s</string>
     <string name="link_working">検証中…</string>
     <string name="unsupported_title">このテレビにはインストールできません</string>
     <string name="unsupported_android">%1$sには%2$s以降が必要です。このテレビは%3$sです。</string>

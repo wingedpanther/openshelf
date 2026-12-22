@@ -263,6 +263,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">連結 GitHub 儲存庫</string>
     <string name="link_unlink">解除連結</string>
+    <string name="link_change">更換儲存庫</string>
+    <string name="link_now">目前來源：%1$s</string>
     <string name="link_working">正在驗證…</string>
     <string name="unsupported_title">無法在這台電視上安裝</string>
     <string name="unsupported_android">%1$s 需要 %2$s 或更新版本。這台電視是 %3$s。</string>

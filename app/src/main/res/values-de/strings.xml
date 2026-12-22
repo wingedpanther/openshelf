@@ -271,6 +271,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">GitHub-Repository verknüpfen</string>
     <string name="link_unlink">Verknüpfung aufheben</string>
+    <string name="link_change">Repo ändern</string>
+    <string name="link_now">Derzeit von %1$s</string>
     <string name="link_working">Wird geprüft…</string>
     <string name="unsupported_title">Auf diesem Fernseher nicht installierbar</string>
     <string name="unsupported_android">%1$s braucht %2$s oder neuer. Dieser Fernseher hat %3$s.</string>

@@ -271,6 +271,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">Vincular un repositorio de GitHub</string>
     <string name="link_unlink">Desvincular</string>
+    <string name="link_change">Cambiar repo</string>
+    <string name="link_now">Ahora desde %1$s</string>
     <string name="link_working">Verificando…</string>
     <string name="unsupported_title">No se puede instalar en esta TV</string>
     <string name="unsupported_android">%1$s necesita %2$s o posterior. Esta TV tiene %3$s.</string>

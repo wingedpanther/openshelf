@@ -271,6 +271,8 @@
     <string name="link_hint">github.com/kullanici/depo</string>
     <string name="link_title">GitHub deposu bağla</string>
     <string name="link_unlink">Bağlantıyı kaldır</string>
+    <string name="link_change">Depoyu değiştir</string>
+    <string name="link_now">Şu an %1$s kaynağından</string>
     <string name="link_working">Doğrulanıyor…</string>
     <string name="unsupported_title">Bu TV\'ye yüklenemiyor</string>
     <string name="unsupported_android">%1$s için %2$s veya daha yenisi gerekir. Bu TV %3$s çalıştırıyor.</string>

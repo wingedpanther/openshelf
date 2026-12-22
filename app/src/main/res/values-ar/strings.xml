@@ -299,6 +299,8 @@
     <string name="link_hint">github.com/owner/repo</string>
     <string name="link_title">ربط مستودع على GitHub</string>
     <string name="link_unlink">إلغاء الربط</string>
+    <string name="link_change">تغيير المستودع</string>
+    <string name="link_now">المصدر الحالي: %1$s</string>
     <string name="link_working">جارٍ التحقّق…</string>
     <string name="unsupported_title">لا يمكن التثبيت على هذا التلفاز</string>
     <string name="unsupported_android">يتطلب %1$s إصدار %2$s أو أحدث. هذا التلفاز يعمل بإصدار %3$s.</string>

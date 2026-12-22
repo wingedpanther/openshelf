@@ -1498,6 +1498,8 @@ private fun ResultCard(a: App, q: String, byName: Boolean, requester: FocusReque
 
 private enum class State { Busy, Held, Ignored, Update, Ok }
 
+private data class LinkTarget(val pkg: String, val label: String, val current: String?)
+
 private data class LocalApp(val pkg: String, val label: String, val version: String?, val icon: ImageBitmap?)
 
 private fun otherApps(ctx: Context, exclude: Set<String>): List<LocalApp> {
@@ -1572,7 +1574,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
     }
     var others by remember { mutableStateOf<List<LocalApp>?>(null) }
     LaunchedEffect(tick, mine) { others = withContext(Dispatchers.IO) { otherApps(ctx, mine.map { it.first.pkg }.toSet()) } }
-    var linking by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var linking by remember { mutableStateOf<LinkTarget?>(null) }
     var digest by remember { mutableStateOf<List<App>?>(null) }
     var notesFor by remember { mutableStateOf<Pair<App, String>?>(null) }
     val notesScope = rememberCoroutineScope()
@@ -1640,7 +1642,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                         State.Held -> str(R.string.held_sub, i.versionName ?: "?")
                         else -> i.versionName ?: ""
                     },
-                    action = if (st == State.Update || ManualLinks.has(a.pkg)) {
+                    action = if (st == State.Update || a.pkg != ctx.packageName) {
                         {
                             if (st == State.Update) {
                                 ActionPill(str(R.string.whats_new_short)) {
@@ -1652,6 +1654,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                                 ActionPill(str(R.string.details)) { openApp(a.id) }
                             }
                             if (ManualLinks.has(a.pkg)) ActionPill(str(R.string.link_unlink)) { ManualLinks.remove(ctx, a.pkg) }
+                            else if (a.pkg != ctx.packageName) ActionPill(str(R.string.link_change)) { linking = LinkTarget(a.pkg, a.name, a.repo) }
                         }
                     } else null,
                 ) { f ->
@@ -1688,7 +1691,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                         sub = listOfNotNull(o.version, str(if (listed != null) R.string.other_listed else R.string.not_in_list)).joinToString(" · ", transform = L::wrap),
                         action = {
                             if (listed != null) ActionPill(str(R.string.other_view)) { openApp(listed.id) }
-                            else ActionPill(str(R.string.link_action)) { linking = o.pkg to o.label }
+                            else ActionPill(str(R.string.link_action)) { linking = LinkTarget(o.pkg, o.label, null) }
                             ActionPill(str(R.string.uninstall)) { uninstall(ctx, o.pkg) }
                         },
                     ) { f ->
@@ -1700,10 +1703,11 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
     }
     digest?.let { DigestDialog(it, openApp) { digest = null } }
     notesFor?.let { (a, text) -> InfoDialog(str(R.string.whats_new, a.version), text) { notesFor = null } }
-    linking?.let { (pkg, label) ->
+    linking?.let { t ->
         LinkDialog(
-            pkg = pkg,
-            label = label,
+            pkg = t.pkg,
+            label = t.label,
+            current = t.current,
             onDismiss = { linking = null },
             onLinked = { linking = null },
         )
@@ -1750,7 +1754,7 @@ private fun DigestDialog(apps: List<App>, openApp: (String) -> Unit, onClose: ()
 }
 
 @Composable
-private fun LinkDialog(pkg: String, label: String, onDismiss: () -> Unit, onLinked: () -> Unit) {
+private fun LinkDialog(pkg: String, label: String, current: String?, onDismiss: () -> Unit, onLinked: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var repoInput by remember { mutableStateOf("") }
@@ -1765,6 +1769,7 @@ private fun LinkDialog(pkg: String, label: String, onDismiss: () -> Unit, onLink
         ) {
             T(str(R.string.link_title), 22.sp, weight = FontWeight.SemiBold, tight = true)
             T(label, 13.5.sp, Modifier.padding(top = 4.dp), color = C.Stone)
+            if (current != null) T(str(R.string.link_now, L.wrap(current)), 13.5.sp, Modifier.padding(top = 2.dp), color = C.Stone)
             Box(
                 Modifier.padding(top = 16.dp).fillMaxWidth().height(50.dp)
                     .clip(RoundedCornerShape(12.dp)).background(C.WallDeep)
