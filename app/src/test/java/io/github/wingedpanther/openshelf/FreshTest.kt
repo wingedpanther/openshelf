@@ -66,4 +66,22 @@ class FreshTest {
         val map = mapOf("o_r" to FreshRelease("v1.3.0", "2026-12-10", listOf(apk("app-tv-1.3.0.apk", "arm64-v8a")), 125))
         assertEquals(map, Fresh.read(Fresh.write(map)))
     }
+
+    @Test fun aNewTagWithTheSameFileIsNotAnUpdate() {
+        val home = app(version = "v0.15.5", apks = listOf(apk("Home-1.13.79.apk"))).copy(versionName = "1.13.79", versionCode = 117)
+        val f = FreshRelease("v0.15.6", "2026-12-22", listOf(apk("Home-1.13.79.apk")), base = 117)
+        assertSame(home, Fresh.overlay(home, f))
+        val hashed = home.copy(apks = listOf(apk("Home-1.13.79.apk").copy(sha256 = "aa")))
+        assertSame(hashed, Fresh.overlay(hashed, f.copy(apks = listOf(apk("Home-1.13.79.apk").copy(sha256 = "aa", size = 5)))))
+        assertTrue(Fresh.overlay(hashed, f.copy(apks = listOf(apk("Home-1.13.79.apk").copy(sha256 = "bb")))) !== hashed)
+    }
+
+    @Test fun theVersionComesFromTheFileNameWhenTheTagIsSomethingElse() {
+        val home = app(version = "v0.15.5", apks = listOf(apk("Home-1.13.79.apk"))).copy(versionName = "1.13.79", versionCode = 117)
+        val a = Fresh.overlay(home, FreshRelease("v0.15.7", "2026-12-24", listOf(apk("Home-1.13.80.apk")), base = 117))
+        assertEquals("1.13.80", a.versionName)
+        assertEquals("v0.15.7", a.version)
+        val plain = app(apks = listOf(apk("app-tv.apk")))
+        assertEquals("1.3.0", Fresh.overlay(plain, FreshRelease("v1.3.0", "2026-12-10", listOf(apk("app-tv.apk").copy(size = 200)), base = 120)).versionName)
+    }
 }

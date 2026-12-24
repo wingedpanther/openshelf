@@ -35,13 +35,23 @@ object Fresh {
     internal fun overlay(a: App, f: FreshRelease): App {
         if (!applies(a, f)) return a
         return a.copy(
-            version = f.tag, versionName = f.tag.removePrefix("v").removePrefix("V"),
+            version = f.tag, versionName = versionOf(a, f),
             versionCode = maxOf(a.versionCode, f.base + 1), date = f.date, apks = f.apks,
             releases = listOf(Release(f.tag, f.date)) + a.releases.filter { it.tag != f.tag },
         )
     }
 
-    internal fun applies(a: App, f: FreshRelease) = f.tag != a.version && f.date > a.date
+    internal fun applies(a: App, f: FreshRelease) = f.tag != a.version && f.date > a.date && !same(a.apks, f.apks)
+
+    internal fun same(listed: List<Apk>, fresh: List<Apk>) = fresh.all { n ->
+        listed.any { c -> if (c.sha256 != null && n.sha256 != null) c.sha256 == n.sha256 else c.name == n.name && c.size == n.size }
+    }
+
+    internal fun versionOf(a: App, f: FreshRelease): String {
+        val v = numbers(a.versionName)
+        val inName = v != null && a.apks.any { v in it.name }
+        return (if (inName) f.apks.firstNotNullOfOrNull { numbers(it.name) } else null) ?: f.tag.removePrefix("v").removePrefix("V")
+    }
 
     internal fun shape(name: String) = name.lowercase().replace(Regex("\\d+"), "#")
 
@@ -74,10 +84,11 @@ object Fresh {
             val (tag, date, assets) = rel.getOrNull() ?: continue
             val apks = match(a.apks, assets, pickApk(a))
             val old = next[a.id]
+            val f = apks?.let { FreshRelease(tag, date, it, if (old?.tag == tag) old.base else i.versionCode) }
             when {
-                apks == null || tag == a.version || date <= a.date -> next.remove(a.id)
-                numbers(tag) != null && numbers(tag) == numbers(i.versionName) && old?.tag != tag -> next.remove(a.id)
-                else -> next[a.id] = FreshRelease(tag, date, apks, if (old?.tag == tag) old.base else i.versionCode)
+                f == null || !applies(a, f) -> next.remove(a.id)
+                numbers(versionOf(a, f)).let { it != null && it == numbers(i.versionName) } && old?.tag != tag -> next.remove(a.id)
+                else -> next[a.id] = f
             }
         }
         found = next
