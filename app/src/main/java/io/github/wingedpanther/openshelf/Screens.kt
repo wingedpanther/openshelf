@@ -256,9 +256,24 @@ fun OpenShelf() {
         AppListDialog(str(R.string.news_title), str(R.string.news_body), list, openApp, { newsList = null; handoff.pending = true }, bulk = false)
     }
 
+    var showNote by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        val code = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)
+        if (noteDue(code, Prefs.noteSeen(), info.firstInstallTime != info.lastUpdateTime)) showNote = true
+        else if (code >= NOTE_CODE) Prefs.markNoteSeen(NOTE_CODE)
+    }
+    if (showNote) {
+        InfoDialog(str(R.string.note_shizuku_title), str(R.string.note_shizuku)) {
+            Prefs.markNoteSeen(NOTE_CODE)
+            showNote = false
+            handoff.pending = true
+        }
+    }
+
     val selfApp = SelfUpdate.app
     var selfDismissed by remember(selfApp?.version) { mutableStateOf(false) }
-    if (selfApp != null && !selfDismissed && SelfUpdate.shouldPrompt(ctx)) {
+    if (!showNote && selfApp != null && !selfDismissed && SelfUpdate.shouldPrompt(ctx)) {
         SelfUpdateDialog(
             app = selfApp,
             currentVersion = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty(),
@@ -283,6 +298,10 @@ fun OpenShelf() {
         }
     }
 }
+
+internal const val NOTE_CODE = 28
+
+internal fun noteDue(code: Long, seen: Int, updated: Boolean) = code >= NOTE_CODE && seen < NOTE_CODE && updated
 
 private const val NOTICE_SHOWN = 10_000L
 private const val NEWS_LISTED = 60
@@ -1911,6 +1930,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
     var cacheTick by remember { mutableIntStateOf(0) }
     val canInstall = remember(tick) { Installer.canInstall(ctx) }
     val restricted = remember(tick) { !canInstall && Installer.restricted(ctx) }
+    val shizuku = remember(tick, ShizukuInstall.changes) { ShizukuInstall.state() }
     val canPickAbi = remember { abiChoices(Build.SUPPORTED_ABIS.toList()).size > 2 }
     val cache = remember(cacheTick, tick) { Device.cacheBytes(ctx) }
     val version = remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }
@@ -1934,6 +1954,15 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
         Setting(str(R.string.set_install), str(if (canInstall) R.string.allowed else if (restricted) R.string.blocked_here else R.string.not_allowed),
             str(if (restricted) R.string.err_install_restricted else R.string.set_install_help)) {
             Installer.openInstallPermission(ctx)
+        },
+        Setting(str(R.string.set_installer), str(Prefs.installerModes[Prefs.installerMode]),
+            str(R.string.installer_help, str(when (shizuku) {
+                ShizukuState.READY -> R.string.shizuku_ready
+                ShizukuState.DENIED -> R.string.shizuku_denied
+                ShizukuState.MISSING -> R.string.shizuku_missing
+            }))) {
+            Prefs.nextInstaller()
+            if (Prefs.installerMode == INSTALLER_SHIZUKU) ShizukuInstall.ask()
         },
         Setting(str(R.string.set_apk), if (Prefs.apkAbi.isEmpty()) str(R.string.apk_auto, abiLabel(Build.SUPPORTED_ABIS.first())) else abiLabel(Prefs.apkAbi),
             str(if (canPickAbi) R.string.set_apk_help_pick else R.string.set_apk_help, Build.SUPPORTED_ABIS.joinToString(", ")),
@@ -2006,7 +2035,7 @@ private fun SettingsScreen(openApp: (String) -> Unit, handoff: FocusHandoff) {
                         if (s.action != null) Ico(Icons.ChevRight, 13.dp, if (f) C.accent else C.Stone, Modifier.padding(start = 6.dp))
                     }
                 }
-                if (i == 7 || i == 10) Box(Modifier.padding(horizontal = 15.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(C.Hair))
+                if (i == 8 || i == 11) Box(Modifier.padding(horizontal = 15.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(C.Hair))
             }
         }
     }

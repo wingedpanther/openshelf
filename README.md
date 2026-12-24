@@ -36,6 +36,7 @@ If Open Shelf made your TV nicer to use, you can [buy me a coffee](https://buyme
 - Back up your apps as a list of codes and restore them on a new TV
 - A row on the TV home screen shows waiting updates and new apps, on launchers that show app rows
 - When a TV blocks installs, a Help screen shows where that brand hides the switch
+- Can install through Shizuku on boxes that block Android's install screen. Settings > Install with picks Automatic, Shizuku or Android
 - Settings > Report a problem shows a QR code that opens a GitHub issue with your TV's details filled in
 - Light and dark themes, and a choice of accent colours
 - IPTV players and debrid or Stremio streaming clients are hidden by default, with a switch in Settings to show them
@@ -87,6 +88,21 @@ adb shell appops set io.github.wingedpanther.openshelf REQUEST_INSTALL_PACKAGES 
 ### Install stays on "Installing" or nothing happens
 
 Some TVs and operator boxes block installs that come from apps. Open Shelf gives up after 90 seconds and shows a Help button with the steps for your TV. The [install help page](https://wingedpanther.github.io/openshelf/help.html) has the same steps by brand, plus how to install from a computer.
+
+### Install with Shizuku
+
+Some operator boxes, like the Jio STB, block Android's install screen for every app, so nothing installs. [Shizuku](https://shizuku.rikka.app/) gets around this. It runs a helper with adb's rights. Open Shelf hands installs and updates to it, so they skip Android's install screen.
+
+1. Install Shizuku on the TV and start it with [Shizuku's setup guide](https://shizuku.rikka.app/guide/setup/). On most TVs that means an adb command from a computer or phone.
+2. In Open Shelf, go to Settings > Install with and pick Shizuku. Allow Open Shelf when Shizuku asks.
+
+Install with has three choices:
+
+- Automatic, the default: uses Shizuku when it's running and has allowed Open Shelf, and Android's installer otherwise
+- Shizuku: always uses Shizuku, and tells you if it isn't running
+- Android: never uses Shizuku
+
+Shizuku stops when the TV restarts, so start it again after a reboot. Open Shelf still checks the file, the signing key and the app's powers before a Shizuku install.
 
 ## The catalog
 

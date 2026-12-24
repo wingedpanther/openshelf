@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         Lock.init(this)
         L.init(this)
         Images.init(this)
+        ShizukuInstall.init()
         Prefs.systemDark = isNight(resources.configuration)
         Links.pending = intent?.data
         setContent {

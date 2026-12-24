@@ -884,6 +884,21 @@ object Prefs {
         file.edit().putInt("mirror", mirror).apply()
     }
 
+    val installerModes = listOf(R.string.installer_auto, R.string.installer_shizuku, R.string.installer_system)
+    var installerMode by mutableIntStateOf(INSTALLER_AUTO)
+        private set
+
+    fun nextInstaller() {
+        installerMode = (installerMode + 1) % installerModes.size
+        file.edit().putInt("installer", installerMode).apply()
+    }
+
+    fun noteSeen(): Int = file.getInt("noteSeen", 0)
+
+    fun markNoteSeen(code: Int) {
+        file.edit().putInt("noteSeen", code).apply()
+    }
+
     private fun inChina(): Boolean =
         java.util.Locale.getDefault().country == "CN" ||
             java.util.TimeZone.getDefault().id in setOf("Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi", "PRC")
@@ -965,6 +980,7 @@ object Prefs {
         appSort = file.getInt("appSort", 0).coerceIn(0..2)
         mirror = file.getInt("mirror", if (inChina()) 1 else 0).coerceIn(mirrorModes.indices)
         language = file.getInt("language", 0).coerceIn(languages.indices)
+        installerMode = file.getInt("installer", INSTALLER_AUTO).coerceIn(installerModes.indices)
     }
 
     fun nextTheme() {

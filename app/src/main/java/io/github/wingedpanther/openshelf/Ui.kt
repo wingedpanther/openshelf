@@ -372,6 +372,7 @@ fun JobNote(app: App, modifier: Modifier = Modifier, helpButton: Boolean = true)
             Spacer(Modifier.width(7.dp))
             T(job.message, 12.5.sp, color = C.Ink, weight = FontWeight.Medium, maxLines = 3)
         }
+        Job.Installing -> if (app.id in Installer.viaShizuku) T(str(R.string.job_shizuku), 12.5.sp, modifier, color = C.Stone, maxLines = 1)
         else -> {}
     }
     if (help) HelpDialog { help = false }

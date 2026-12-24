@@ -212,6 +212,19 @@ object Installer {
     private fun allowed(ctx: Context, id: String): Boolean {
         trying.remove(id)
         ownPkg = ctx.packageName
+        when (installRoute(Prefs.installerMode, ShizukuInstall.state())) {
+            Route.SHIZUKU -> return true
+            Route.MISSING -> {
+                jobs[id] = Job.Failed(str(R.string.err_shizuku_missing))
+                return false
+            }
+            Route.DENIED -> {
+                ShizukuInstall.ask()
+                jobs[id] = Job.Failed(str(R.string.err_shizuku_denied))
+                return false
+            }
+            Route.SYSTEM -> {}
+        }
         val asked = (jobs[id] as? Job.Failed)?.message == str(R.string.err_allow_install)
         return when (installGate(canInstall(ctx), restricted(ctx), asked)) {
             Gate.GO -> true
@@ -302,8 +315,27 @@ object Installer {
         installFile(appCtx, app.id, target.pkg, file, ask)
     }
 
+    val viaShizuku = mutableStateMapOf<String, Unit>()
+
     private suspend fun installFile(appCtx: Context, id: String, pkg: String, file: File, ask: Boolean = false) {
         jobs[id] = Job.Installing
+        if (installRoute(Prefs.installerMode, ShizukuInstall.state()) == Route.SHIZUKU) {
+            viaShizuku[id] = Unit
+            val result = try {
+                ShizukuInstall.install(appCtx, file)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                null
+            } finally {
+                viaShizuku.remove(id)
+            }
+            when {
+                result == PmResult.Success -> return finished(appCtx, id)
+                result is PmResult.Failure -> return failed(id, pmMessage(result))
+                Prefs.installerMode == INSTALLER_SHIZUKU -> return failed(id, str(R.string.err_shizuku_missing))
+                !canInstall(appCtx) -> return failed(id, str(R.string.err_allow_install))
+            }
+        }
         val session = try {
             withContext(Dispatchers.IO) { commit(appCtx, id, pkg, file, ask) }
         } catch (e: Exception) {
@@ -322,6 +354,13 @@ object Installer {
                 settled(appCtx, id)
             }
         }
+    }
+
+    private fun pmMessage(f: PmResult.Failure): String = when (pmError(f.code)) {
+        PmError.CONFLICT -> str(R.string.err_conflict)
+        PmError.STORAGE -> str(R.string.err_storage)
+        PmError.INCOMPATIBLE -> str(R.string.err_incompatible)
+        PmError.OTHER -> f.text.ifEmpty { str(R.string.err_generic) }
     }
 
     private const val MAX_TRIES = 3
