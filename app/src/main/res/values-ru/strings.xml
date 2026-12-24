@@ -272,6 +272,8 @@
     <string name="older_failed">Не удалось связаться с GitHub. Повторите через минуту.</string>
     <string name="action_cancel">Отмена</string>
     <string name="whats_new_short">Что нового</string>
+    <string name="about_action">О приложении</string>
+    <string name="about_title">О приложении %1$s</string>
     <string name="link_action">Связать</string>
     <string name="link_cancel">Отмена</string>
     <string name="link_confirm">Проверить и связать</string>

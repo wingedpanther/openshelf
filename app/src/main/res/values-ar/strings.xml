@@ -264,6 +264,8 @@
     <string name="older_failed">تعذّر الاتصال بـ GitHub. حاول مرة أخرى بعد دقيقة.</string>
     <string name="action_cancel">إلغاء</string>
     <string name="whats_new_short">ما الجديد</string>
+    <string name="about_action">حول التطبيق</string>
+    <string name="about_title">حول %1$s</string>
     <string name="permissions_title">الأذونات المطلوبة</string>
     <string name="permissions_action">الأذونات</string>
     <plurals name="permissions_more">

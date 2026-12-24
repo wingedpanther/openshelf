@@ -440,15 +440,69 @@ object GitHub {
         return ReleaseInfo(tag, plain(o.optString("body")), apks, o.optString("published_at").take(10))
     }
 
-    suspend fun screenshots(repo: String): List<String> {
-        shots[repo]?.let { return it }
-        val found = withContext(Dispatchers.IO) {
+    private val readmes = HashMap<String, String>()
+
+    private suspend fun readme(repo: String): String? {
+        readmes[repo]?.let { return it }
+        val md = withContext(Dispatchers.IO) {
             listOf("README.md", "readme.md", "Readme.md").firstNotNullOfOrNull { name ->
                 runCatching { fetchText("https://raw.githubusercontent.com/$repo/HEAD/$name") }.getOrNull()
-            }?.let { imagesIn(repo, it) }
-        } ?: return emptyList()
+            }
+        } ?: return null
+        readmes[repo] = md
+        return md
+    }
+
+    suspend fun screenshots(repo: String): List<String> {
+        shots[repo]?.let { return it }
+        val found = readme(repo)?.let { imagesIn(repo, it) } ?: return emptyList()
         shots[repo] = found
         return found
+    }
+
+    suspend fun about(repo: String, name: String): String? = readme(repo)?.let { withContext(Dispatchers.Default) { readable(it, name) } }?.takeIf { it.length >= 80 }
+
+    private val linkish = Regex("!?\\[[^\\[\\]]*]\\([^)]*\\)|!?\\[[^\\[\\]]*]\\[[^\\]]*]|<[^>]+>|https?://\\S+")
+
+    private fun onlyLinks(line: String): Boolean {
+        var t = line
+        repeat(4) { t = t.replace(linkish, "") }
+        return t.replace(Regex("[|·•/,()\\[\\]\\-\\u2013\\u2014:\\s]"), "").isEmpty()
+    }
+
+    internal fun readable(md: String, name: String, limit: Int = 6000): String {
+        val cleaned = md.replace("\r", "")
+            .replace(Regex("<!--[\\s\\S]*?-->"), "")
+            .replace(Regex("```[\\s\\S]*?(```|$)"), "")
+            .replace(Regex("<(script|style)[\\s\\S]*?</\\1>", RegexOption.IGNORE_CASE), "")
+        val raw = cleaned.lineSequence()
+            .map { it.trim().replace(Regex("^(>\\s?)+"), "").removeSuffix("\\").trim() }
+            .filterNot { line ->
+                line.startsWith("|") || line.matches(Regex("^\\[[^\\]]+]:\\s*\\S+.*")) || line.matches(Regex("^:?-{3,}:?(\\s*\\|\\s*:?-{3,}:?)*$")) ||
+                    line.matches(Regex("^\\[!\\w+]$")) || line.isNotEmpty() && onlyLinks(line)
+            }.toList()
+        val heading = Regex("^#{1,6}\\s")
+        val block = Regex("^(#{1,6}\\s|[-*+]\\s|\\d+[.)]\\s|<)")
+        val joined = mutableListOf<String>()
+        for (line in raw) {
+            val prev = joined.lastOrNull()
+            if (line.isNotEmpty() && !prev.isNullOrEmpty() && !block.containsMatchIn(line) && !heading.containsMatchIn(prev)) joined[joined.size - 1] = "$prev $line"
+            else joined.add(line)
+        }
+        fun level(l: String) = if (heading.containsMatchIn(l)) l.takeWhile { it == '#' }.length else 0
+        val kept = joined.filterIndexed { i, line ->
+            val own = level(line)
+            if (own == 0) return@filterIndexed true
+            val next = joined.drop(i + 1).firstOrNull { it.isNotEmpty() } ?: return@filterIndexed false
+            level(next).let { it == 0 || it > own }
+        }.joinToString("\n")
+        val lines = plain(kept.replace(Regex("\\[([^\\]]*)]\\[[^\\]]*]"), "$1")).replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+            .lines().toMutableList()
+        while (lines.isNotEmpty() && (lines.first().isBlank() || lines.first().trim().equals(name.trim(), ignoreCase = true))) lines.removeAt(0)
+        val text = lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
+        if (text.length <= limit) return text
+        val cut = text.lastIndexOf("\n\n", limit).takeIf { it > limit / 2 } ?: text.lastIndexOf(' ', limit).takeIf { it > 0 } ?: limit
+        return text.take(cut).trimEnd() + "\n…"
     }
 
     private fun imagesIn(repo: String, md: String): List<String> {

@@ -258,6 +258,8 @@
     <string name="older_failed">GitHub\'a ulaşılamadı. Bir dakika sonra tekrar deneyin.</string>
     <string name="action_cancel">İptal</string>
     <string name="whats_new_short">Yenilikler</string>
+    <string name="about_action">Hakkında</string>
+    <string name="about_title">%1$s hakkında</string>
     <string name="link_action">Bağla</string>
     <string name="link_cancel">İptal</string>
     <string name="link_confirm">Doğrula ve bağla</string>

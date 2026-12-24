@@ -260,6 +260,8 @@
     <string name="older_failed">Couldn’t reach GitHub. Try again in a minute.</string>
     <string name="action_cancel">Cancel</string>
     <string name="whats_new_short">What’s new</string>
+    <string name="about_action">About</string>
+    <string name="about_title">About %1$s</string>
     <string name="link_action">Link</string>
     <string name="link_cancel">Cancel</string>
     <string name="link_confirm">Verify and link</string>

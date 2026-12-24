@@ -250,6 +250,8 @@
     <string name="older_failed">GitHubに接続できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="action_cancel">キャンセル</string>
     <string name="whats_new_short">新機能</string>
+    <string name="about_action">概要</string>
+    <string name="about_title">%1$s について</string>
     <string name="link_action">リンク</string>
     <string name="link_cancel">キャンセル</string>
     <string name="link_confirm">検証してリンク</string>

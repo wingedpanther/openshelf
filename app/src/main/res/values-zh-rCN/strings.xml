@@ -250,6 +250,8 @@
     <string name="older_failed">无法连接 GitHub。请稍后再试。</string>
     <string name="action_cancel">取消</string>
     <string name="whats_new_short">更新内容</string>
+    <string name="about_action">简介</string>
+    <string name="about_title">关于 %1$s</string>
     <string name="link_action">链接</string>
     <string name="link_cancel">取消</string>
     <string name="link_confirm">验证并链接</string>

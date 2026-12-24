@@ -86,6 +86,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -911,8 +912,13 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
     val other = remember(app.id, tick) { Device.installed(ctx, app.pkg)?.let { Catalog.sibling(app, it) } }
     var readme by remember(app.id) { mutableStateOf(emptyList<String>()) }
     var notes by remember(app.id) { mutableStateOf<String?>(null) }
+    var about by remember(app.id) { mutableStateOf<String?>(null) }
+    var showAbout by remember(app.id) { mutableStateOf(false) }
     LaunchedEffect(app.id) {
         notes = GitHub.release(app.repo, app.version)?.notes?.takeIf { it.isNotBlank() }
+    }
+    LaunchedEffect(app.id) {
+        about = GitHub.about(app.repo, app.name)
     }
     LaunchedEffect(app.id) {
         readme = coroutineScope {
@@ -1051,6 +1057,7 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
                     { if (ignoring) { Prefs.acceptKey(app.pkg, acceptable!!); Installer.jobs.remove(app.id) } else Prefs.forgetKey(app.pkg); Device.tick++ },
                     icon = if (ignoring) Icons.Shield else Icons.ShieldAlert,
                 )
+                if (about != null) Pill(str(R.string.about_action), { showAbout = true })
                 if (browser) Pill("GitHub", { openRepo(ctx, app.repo) }, icon = Icons.Link)
                 if (notes != null) Pill(str(R.string.whats_new_short), { showNotes = true })
                 if (permissions.isNotEmpty()) Pill(str(R.string.permissions_action), { showPermissions = true })
@@ -1060,6 +1067,7 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
     }
     older?.let { r -> OlderDialog(app, r, installed) { older = null } }
     notes?.takeIf { showNotes }?.let { InfoDialog(str(R.string.whats_new, app.version), it) { showNotes = false } }
+    about?.takeIf { showAbout }?.let { InfoDialog(str(R.string.about_title, app.name), it, width = 720.dp) { showAbout = false } }
     if (showPermissions) PermissionsDialog(knownPermissions, permissions.size - knownPermissions.size) { showPermissions = false }
     if (showHelp) HelpDialog { showHelp = false }
     if (showScan) ScanDialog(apk) { showScan = false }
@@ -1576,6 +1584,18 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
     var others by remember { mutableStateOf<List<LocalApp>?>(null) }
     LaunchedEffect(tick, mine) { others = withContext(Dispatchers.IO) { otherApps(ctx, mine.map { it.first.pkg }.toSet()) } }
     var linking by remember { mutableStateOf<LinkTarget?>(null) }
+    val list = rememberLazyListState()
+    val back = remember { FocusRequester() }
+    var refocus by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(refocus, sortedMine, others) {
+        val pkg = refocus ?: return@LaunchedEffect
+        val at = rowIndex(pkg, sortedMine.map { it.first.pkg }, others.orEmpty().map { it.pkg }) ?: return@LaunchedEffect
+        list.scrollToItem(maxOf(0, at - 1))
+        withFrameNanos { }
+        withFrameNanos { }
+        runCatching { back.requestFocus() }
+        refocus = null
+    }
     var digest by remember { mutableStateOf<List<App>?>(null) }
     var notesFor by remember { mutableStateOf<Pair<App, String>?>(null) }
     val notesScope = rememberCoroutineScope()
@@ -1617,7 +1637,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                 Pill(str(R.string.update_all), { updatable.filter { it.first != self }.ifEmpty { updatable }.forEach { (a, _) -> Installer.start(ctx, a) } }, solid = true, icon = Icons.Download, requester = handoff.target)
             }
         }
-        LazyColumn(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp)) {
+        LazyColumn(Modifier.padding(top = 8.dp), state = list, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp)) {
             item { Section(str(R.string.section_from_shelf)) }
             if (mine.isEmpty()) {
                 item {
@@ -1631,7 +1651,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                 val st = state(a, i)
                 val first = updatable.isEmpty() && a == sortedMine.first().first
                 AppRow(
-                    focusRequester = if (first) handoff.target else null,
+                    focusRequester = if (a.pkg == refocus) back else if (first) handoff.target else null,
                     onClick = {
                         if (st == State.Update) Installer.start(ctx, a)
                         else openApp(a.id)
@@ -1639,7 +1659,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                     icon = { AppIcon(a, 38.dp) },
                     title = a.name,
                     sub = when (st) {
-                        State.Update -> "\u2066${i.versionName} → ${a.version}\u2069 · ${Fmt.mb(pickApk(a).size)}"
+                        State.Update -> "\u2066${i.versionName} → ${a.versionName?.takeIf { it.isNotBlank() } ?: a.version}\u2069 · ${Fmt.mb(pickApk(a).size)}"
                         State.Held -> str(R.string.held_sub, i.versionName ?: "?")
                         else -> i.versionName ?: ""
                     },
@@ -1654,7 +1674,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                                 }
                                 ActionPill(str(R.string.details)) { openApp(a.id) }
                             }
-                            if (ManualLinks.has(a.pkg)) ActionPill(str(R.string.link_unlink)) { ManualLinks.remove(ctx, a.pkg) }
+                            if (ManualLinks.has(a.pkg)) ActionPill(str(R.string.link_unlink)) { ManualLinks.remove(ctx, a.pkg); refocus = a.pkg }
                             else if (a.pkg != ctx.packageName) ActionPill(str(R.string.link_change)) { linking = LinkTarget(a.pkg, a.name, a.repo) }
                         }
                     } else null,
@@ -1681,7 +1701,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                 items(otherList, key = { it.pkg }) { o ->
                     val listed = remember(o.pkg, Catalog.apps) { listedAs(o.label, o.pkg, Catalog.apps) }
                     AppRow(
-                        focusRequester = null,
+                        focusRequester = if (o.pkg == refocus) back else null,
                         onClick = { launch(ctx, o.pkg) },
                         icon = {
                             Box(Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(C.WallDeep), contentAlignment = Alignment.Center) {
@@ -1710,9 +1730,17 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
             label = t.label,
             current = t.current,
             onDismiss = { linking = null },
-            onLinked = { linking = null },
+            onLinked = { linking = null; refocus = t.pkg },
         )
     }
+}
+
+internal fun rowIndex(pkg: String, mine: List<String>, others: List<String>): Int? {
+    val m = mine.indexOf(pkg)
+    if (m >= 0) return 1 + m
+    val o = others.indexOf(pkg)
+    if (o < 0) return null
+    return 1 + maxOf(mine.size, 1) + 1 + o
 }
 
 @Composable

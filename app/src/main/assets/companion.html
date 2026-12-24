@@ -53,7 +53,7 @@ const token = new URLSearchParams(location.search).get("t") || "";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const mb = (n) => (n / 1e6).toFixed(1) + " MB";
-const labels = { installed: "Installed", update: "Update", installing: "Installing", failed: "Failed", held: "Held", unsupported: "Won’t run" };
+const labels = { installed: "Installed", update: "Update", installing: "Installing", failed: "Failed", held: "Held", asking: "Waiting on the TV", unsupported: "Won’t run" };
 
 async function api(path, body) {
   const r = await fetch(path + (path.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(token), body ? { method: "POST", body: new URLSearchParams(body) } : {});

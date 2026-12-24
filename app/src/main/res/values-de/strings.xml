@@ -258,6 +258,8 @@
     <string name="older_failed">GitHub konnte nicht erreicht werden. Versuche es in einer Minute erneut.</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="whats_new_short">Was ist neu</string>
+    <string name="about_action">Über die App</string>
+    <string name="about_title">Über %1$s</string>
     <string name="link_action">Verknüpfen</string>
     <string name="link_cancel">Abbrechen</string>
     <string name="link_confirm">Prüfen und verknüpfen</string>

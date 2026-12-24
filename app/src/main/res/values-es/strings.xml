@@ -240,6 +240,8 @@
     <string name="older_failed">No se ha podido conectar con GitHub. Inténtalo de nuevo en un minuto.</string>
     <string name="action_cancel">Cancelar</string>
     <string name="whats_new_short">Novedades</string>
+    <string name="about_action">Acerca de</string>
+    <string name="about_title">Acerca de %1$s</string>
     <string name="permissions_title">Permisos solicitados</string>
     <string name="permissions_action">Permisos</string>
     <plurals name="permissions_more">

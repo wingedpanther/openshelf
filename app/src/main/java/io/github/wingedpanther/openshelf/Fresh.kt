@@ -87,7 +87,7 @@ object Fresh {
             val f = apks?.let { FreshRelease(tag, date, it, if (old?.tag == tag) old.base else i.versionCode) }
             when {
                 f == null || !applies(a, f) -> next.remove(a.id)
-                numbers(versionOf(a, f)).let { it != null && it == numbers(i.versionName) } && old?.tag != tag -> next.remove(a.id)
+                numbers(versionOf(a, f)).let { it != null && it == numbers(i.versionName) } -> next.remove(a.id)
                 else -> next[a.id] = f
             }
         }
