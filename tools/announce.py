@@ -15,10 +15,10 @@ def message(meta, weeks):
     week = (weeks or [{}])[0]
     if week.get("date") != meta["generated"] or not week.get("repos"):
         return ""
-    names = {a["repo"]: a["name"] for a in meta["apps"]}
+    names = {a["repo"]: a["name"] for a in meta["apps"] if not a.get("pulled")}
     top = [names[r] for r in week["repos"] if r in names][:NAMED]
     day = date.fromisoformat(meta["generated"][:10])
-    text = f"List updated {day.day} {day.strftime('%b')}: {len(meta['apps']):,} apps, {len(week['repos']):,} new this week."
+    text = f"List updated {day.day} {day.strftime('%b')}: {len(names):,} apps, {len(week['repos']):,} new this week."
     if top:
         text += f" Most starred new {'one' if len(top) == 1 else 'ones'}: {', '.join(top)}."
     return text + f" Browse them at <{SITE}>"

@@ -105,6 +105,9 @@
     <string name="releases">版本发布</string>
     <string name="latest_month">最新，%1$s</string>
     <string name="archived_note">已被开发者归档，预计不会再有更新。</string>
+    <string name="pulled_version">此版本已撤回：%1$s</string>
+    <string name="pulled_app">此应用已撤回：%1$s</string>
+    <string name="pulled_label">已撤回</string>
     <string name="uninstall">卸载</string>
     <string name="prov_released">发布时间</string>
     <string name="prov_download">下载</string>

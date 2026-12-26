@@ -41,7 +41,8 @@ object Fresh {
         )
     }
 
-    internal fun applies(a: App, f: FreshRelease) = f.tag != a.version && f.date > a.date && !same(a.apks, f.apks)
+    internal fun applies(a: App, f: FreshRelease) = f.tag != a.version && f.date > a.date && !same(a.apks, f.apks) &&
+        a.pulled == null && a.releases.none { it.tag == f.tag && it.pulled != null }
 
     internal fun same(listed: List<Apk>, fresh: List<Apk>) = fresh.all { n ->
         listed.any { c -> if (c.sha256 != null && n.sha256 != null) c.sha256 == n.sha256 else c.name == n.name && c.size == n.size }

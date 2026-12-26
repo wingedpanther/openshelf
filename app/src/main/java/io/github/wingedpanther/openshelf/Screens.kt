@@ -455,7 +455,7 @@ private fun Discover(wallId: String, onWall: (String) -> Unit, openApp: (String)
     val ctx = LocalContext.current
     val tick = Device.tick
     val first = remember(Prefs.hideStreams) { Catalog.visible.firstOrNull { it.art.banner != null && it.art.wall != null && it.runsHere } ?: Catalog.apps.first() }
-    val wall = Catalog.byId(wallId) ?: first
+    val wall = Catalog.byId(wallId)?.takeIf { it.pulled == null } ?: first
     var browsing by remember { mutableStateOf(place.spot != null && handoff.pending) }
     val lastTile = remember { mutableStateOf<FocusRequester?>(null) }
     val heroH by animateDpAsState(if (browsing) 150.dp else 268.dp, tween(320), label = "hero")
@@ -591,7 +591,7 @@ fun AppListDialog(title: String, body: String, apps: List<App>, openApp: (String
     val ctx = LocalContext.current
     val tick = Device.tick
     val first = remember { FocusRequester() }
-    val missing = remember(apps, tick) { apps.filter { Device.installedAs(ctx, it) == null && it.runsHere } }
+    val missing = remember(apps, tick) { listable(apps).filter { Device.installedAs(ctx, it) == null && it.runsHere } }
     val size = missing.sumOf { pickApk(it).size }
     val rows = remember(apps.size) { List(apps.size) { FocusRequester() } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -618,6 +618,7 @@ fun AppListDialog(title: String, body: String, apps: List<App>, openApp: (String
                                 job == Job.Checking || job == Job.Installing || job is Job.Asking -> str(R.string.job_installing)
                                 job is Job.Failed -> str(R.string.pack_failed)
                                 job is Job.Held -> str(R.string.pack_held)
+                                a.pulled != null -> str(R.string.pulled_label)
                                 installed -> str(R.string.status_installed)
                                 !a.runsHere -> str(R.string.unsupported_short)
                                 else -> Fmt.mb(pickApk(a).size)
@@ -949,7 +950,7 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
     var shot by remember(app.id) { mutableStateOf(app.art.gallery.firstOrNull()) }
     val apk = pickApk(app)
     val browser = remember { hasBrowser(ctx) }
-    val releases = remember(app.id) { app.releases.sortedByDescending { it.tag == app.version } }
+    val releases = remember(app) { app.releases.filter { app.pulled == null && it.pulled == null }.sortedByDescending { it.tag == app.version } }
     var older by remember(app.id) { mutableStateOf<Release?>(null) }
     var showNotes by remember(app.id) { mutableStateOf(false) }
     var showPermissions by remember(app.id) { mutableStateOf(false) }
@@ -1023,15 +1024,25 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
             if (app.id.startsWith("direct-")) T(str(R.string.direct_warning), 11.5.sp, Modifier.padding(top = 4.dp), color = C.Stone)
             else if (app.archived) T(str(R.string.archived_note), 11.5.sp, Modifier.padding(top = 4.dp), color = C.Stone)
             else if (stale) T(str(R.string.stale_note, Fmt.monthYear(app.date)), 11.5.sp, Modifier.padding(top = 4.dp), color = C.Stone)
+            val note = pulledNote(app, installed?.versionName)
+            if (note != null) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Ico(Icons.ShieldAlert, 16.dp, C.Ink)
+                Spacer(Modifier.width(7.dp))
+                T(str(if (note.wholeApp) R.string.pulled_app else R.string.pulled_version, note.reason), 12.5.sp, weight = FontWeight.SemiBold, maxLines = 3)
+            }
+            val goingBack = installed != null && goBackFromPulled(app, installed) && !Installer.busy(app.id)
+            val offered = app.versionName?.takeIf { it.isNotBlank() } ?: app.version
             val ks = installed?.let { keyOf(app, it) } ?: KeyStatus.MATCHES
             val acceptable = (installed?.takeIf { other == null && ks == KeyStatus.DIFFERS }?.certs?.firstOrNull()) ?: (Installer.jobs[app.id] as? Job.Held)?.cert
             Row(Modifier.padding(top = 10.dp).offset(x = (-4).dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                InstallButton(app, requester = handoff.target)
-                if (installed != null && !Installer.busy(app.id)) Pill(if (installed.behind(app)) "" else str(R.string.uninstall), { uninstall(ctx, app.pkg) }, icon = Icons.Trash)
+                if (goingBack) Pill(str(R.string.back_action, offered), { older = Release(app.version, app.date) }, solid = true, requester = handoff.target)
+                else InstallButton(app, requester = handoff.target)
+                if (installed != null && !Installer.busy(app.id)) Pill(if (installed.behind(app)) "" else str(R.string.uninstall), { uninstall(ctx, app.pkg) }, icon = Icons.Trash,
+                    requester = handoff.target.takeIf { app.pulled != null })
                 if ((Installer.jobs[app.id] as? Job.Failed)?.message?.let(Help::applies) == true) Pill(str(R.string.help_action), { showHelp = true }, icon = Icons.Help)
             }
             JobNote(app, Modifier.padding(top = 6.dp), helpButton = false)
-            StorageLine(app, installed)
+            if (installed != null || app.pulled == null) StorageLine(app, installed)
             val fork = remember(app.id) { Catalog.forksOf(app).maxByOrNull { it.date } }
             if (fork != null) ForkLine(fork) { openApp(fork.id) }
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(1.dp).background(C.Hair))
@@ -1065,11 +1076,14 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
                 }
             }
             FlowRow(
-                Modifier.padding(top = 14.dp).offset(x = (-4).dp),
+                Modifier.padding(top = 14.dp).offset(x = (-4).dp)
+                    // A pulled app that isn't installed has no button above, so focus lands here.
+                    .then(if (app.pulled != null && installed == null) Modifier.focusRequester(handoff.target).focusGroup() else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 val ignoring = acceptable != null && !Installer.busy(app.id)
-                val back = goBackTo(Prefs.prevOf(app.pkg), installed?.versionName)
+                val back = goBackTo(Prefs.prevOf(app.pkg), installed?.versionName, app.releases)
+                    ?.takeIf { app.pulled == null && !(goingBack && it == app.version) }
                 if (back != null) Pill(str(R.string.back_action, back), { older = Release(back, app.releases.firstOrNull { it.tag == back }?.date.orEmpty()) })
                 if (ignoring || Prefs.acceptedKeys[app.pkg] != null) Pill(
                     str(if (ignoring) R.string.key_ignore else R.string.key_check_on),
@@ -1239,7 +1253,7 @@ private fun OlderDialog(app: App, release: Release, installed: Installed?, onClo
         failed = info == null
     }
     val name = release.tag.removePrefix("v")
-    val backwards = installed != null && isDowngrade(installed.versionName, release.tag)
+    val backwards = installed != null && (isDowngrade(installed.versionName, release.tag) || release.tag == app.version && goBackFromPulled(app, installed))
     val target = info?.takeIf { it.apks.isNotEmpty() }?.let { app.copy(version = release.tag, versionName = name, date = release.date, apks = it.apks) }
     Dialog(onDismissRequest = onClose) {
         Column(
@@ -1485,7 +1499,7 @@ private fun search(q: String, streams: Boolean): List<Pair<App, Boolean>> {
     if (q.isEmpty()) return emptyList()
     if (q.matches(Regex("(\\d{5}[\\s,.]*)+"))) return Regex("\\d{5}").findAll(q).mapNotNull { Catalog.byCode(it.value) }.distinct().map { it to true }.toList()
     val words = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
-    return Catalog.apps.filter { streams || !it.streams }.mapNotNull { a ->
+    return listable(Catalog.apps).filter { streams || !it.streams }.mapNotNull { a ->
         val hay = "${a.name} ${a.note} ${a.desc} ${a.room} ${a.repo}".lowercase()
         val byName = a.name.lowercase().contains(q)
         val all = words.all { w -> hay.contains(w) || (w.endsWith("s") && hay.contains(w.dropLast(1))) }
@@ -1524,7 +1538,7 @@ private fun ResultCard(a: App, q: String, byName: Boolean, requester: FocusReque
     }
 }
 
-private enum class State { Busy, Held, Ignored, Update, Ok }
+private enum class State { Busy, Held, Pulled, Ignored, Update, Ok }
 
 private data class LinkTarget(val pkg: String, val label: String, val current: String?)
 
@@ -1621,8 +1635,9 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
     fun state(a: App, i: Installed): State = when {
         Installer.busy(a.id) -> State.Busy
         Installer.jobs[a.id] is Job.Held || keyOf(a, i) == KeyStatus.DIFFERS -> State.Held
-        keyOf(a, i) == KeyStatus.IGNORED -> State.Ignored
+        keyOf(a, i) == KeyStatus.IGNORED && a.pulled == null -> State.Ignored
         i.behind(a) -> State.Update
+        pulledNote(a, i.versionName) != null -> State.Pulled
         else -> State.Ok
     }
     val updatable = mine.filter { (a, i) -> state(a, i) == State.Update }
@@ -1681,7 +1696,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                         State.Update -> "\u2066${i.versionName} → ${a.versionName?.takeIf { it.isNotBlank() } ?: a.version}\u2069 · ${Fmt.mb(pickApk(a).size)}"
                         State.Held -> str(R.string.held_sub, i.versionName ?: "?")
                         else -> i.versionName ?: ""
-                    },
+                    }.let { if (st != State.Pulled && pulledNote(a, i.versionName) != null) L.wrap(str(R.string.pulled_label)) + " · " + it else it },
                     action = if (st == State.Update || a.pkg != ctx.packageName) {
                         {
                             if (st == State.Update) {
@@ -1707,6 +1722,7 @@ private fun MyApps(openApp: (String) -> Unit, goDiscover: () -> Unit, handoff: F
                         }
                         State.Update -> { Ico(Icons.Up, 17.dp, C.accent); T("  " + str(R.string.status_update_ready), 12.5.sp, color = C.Ink2, weight = FontWeight.Medium); MiniPill(str(R.string.action_update), f) }
                         State.Held -> { Ico(Icons.ShieldAlert, 17.dp, C.Ink); T("  " + str(R.string.update_held), 12.5.sp, weight = FontWeight.SemiBold); MiniPill(str(R.string.review), f) }
+                        State.Pulled -> { Ico(Icons.ShieldAlert, 17.dp, C.Ink); T("  " + str(R.string.pulled_label), 12.5.sp, weight = FontWeight.SemiBold); MiniPill(str(R.string.details), f) }
                         State.Ignored -> { Ico(Icons.Shield, 17.dp, C.Stone); T("  " + str(R.string.status_key_ignored), 12.5.sp, color = C.Stone); MiniPill(str(R.string.details), f) }
                         State.Ok -> {
                             Ico(Icons.Check, 17.dp, C.Stone); T("  " + str(R.string.up_to_date), 12.5.sp, color = C.Stone)
@@ -2094,7 +2110,7 @@ private fun PhoneDialog(onClose: () -> Unit) {
 }
 
 private fun backupApps(ctx: Context): List<App> =
-    shelfApps(ctx).map { it.first }.filter { it.code != null && it.pkg != ctx.packageName }.sortedBy { it.name.lowercase() }
+    listable(shelfApps(ctx).map { it.first }).filter { it.code != null && it.pkg != ctx.packageName }.sortedBy { it.name.lowercase() }
 
 @Composable
 private fun MakePackDialog(apps: List<App>, onClose: () -> Unit) {

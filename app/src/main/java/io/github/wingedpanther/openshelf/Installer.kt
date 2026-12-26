@@ -110,8 +110,8 @@ internal fun nextPrevious(installedBefore: String?, previous: String?, newTag: S
 internal fun isDowngrade(installedVersionName: String?, tag: String): Boolean =
     installedVersionName != null && SelfUpdate.newer(installedVersionName.removePrefix("v"), tag.removePrefix("v"))
 
-internal fun goBackTo(prev: String?, installedVersionName: String?): String? =
-    prev?.takeIf { isDowngrade(installedVersionName, it) }
+internal fun goBackTo(prev: String?, installedVersionName: String?, releases: List<Release> = emptyList()): String? =
+    prev?.takeIf { tag -> isDowngrade(installedVersionName, tag) && releases.none { it.tag == tag && it.pulled != null } }
 
 internal fun goBackFile(path: String?, cacheDir: File): File? =
     path?.let(::File)?.takeIf { it.isFile && it.parentFile?.canonicalFile == cacheDir.canonicalFile }
@@ -261,7 +261,7 @@ object Installer {
 
     private fun begin(ctx: Context, app: App) {
         val appCtx = ctx.applicationContext
-        if (busy(app.id) || !allowed(ctx, app.id)) return
+        if (app.pulled != null || busy(app.id) || !allowed(ctx, app.id)) return
         val apk = pickApk(app)
         val file = File(Device.cacheDir(appCtx), "${app.id}-${app.version}-${apk.abi}.apk")
         if (!room(appCtx, app.id, file, apk.size)) return
@@ -592,7 +592,7 @@ object Installer {
 
     private fun goBackNow(ctx: Context, target: App) {
         val appCtx = ctx.applicationContext
-        if (busy(target.id) || !allowed(ctx, target.id)) return
+        if (target.pulled != null || busy(target.id) || !allowed(ctx, target.id)) return
         val apk = pickApk(target)
         val file = File(Device.cacheDir(appCtx), "${target.id}-${target.version}-${apk.abi}.apk")
         if (!room(appCtx, target.id, file, apk.size)) return

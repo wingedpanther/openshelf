@@ -166,7 +166,7 @@ object ManualLinks {
         val installed = Device.installed(ctx, link.pkg)
         val baseCode = installed?.versionCode ?: 0L
         val versionCode = baseCode + if (SelfUpdate.newer(tag.removePrefix("v"), installed?.versionName.orEmpty())) 1 else 0
-        return App(
+        val app = App(
             id = appId(link.repo), repo = link.repo, name = appLabel(ctx, link.pkg), pkg = link.pkg,
             versionCode = versionCode, versionName = tag.removePrefix("v"), minSdk = null,
             room = "Other", note = "", desc = "", maker = link.repo.substringBefore('/'),
@@ -176,6 +176,7 @@ object ManualLinks {
             apks = rel.apks, releases = listOf(Release(tag, rel.date)),
             forkOf = null, parentStars = 0,
         )
+        return withPulls(app, Catalog.apps.firstOrNull { it.repo.equals(link.repo, ignoreCase = true) }, baseCode)
     }
 
     fun appId(repo: String) = "manual-${repo.replace('/', '_')}"
@@ -190,4 +191,17 @@ object ManualLinks {
             ctx.packageManager.getApplicationInfo(pkg, 0),
         ).toString()
     }.getOrElse { pkg }
+}
+
+/** A linked repo asks GitHub directly, so the catalog's pulled marks have to be carried over. */
+internal fun withPulls(app: App, listed: App?, installedCode: Long): App {
+    if (listed == null) return app
+    val marks = listed.releases.filter { it.pulled != null }.associateBy { it.tag }
+    val releases = app.releases.map { marks[it.tag] ?: it }
+    val blocked = listed.pulled != null || app.version in marks
+    return app.copy(
+        pulled = listed.pulled,
+        releases = releases + marks.values.filter { m -> releases.none { it.tag == m.tag } },
+        versionCode = if (blocked) installedCode else app.versionCode,
+    )
 }

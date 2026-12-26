@@ -115,6 +115,9 @@
     <string name="releases">الإصدارات</string>
     <string name="latest_month">الأحدث، %1$s</string>
     <string name="archived_note">المطوّر أوقف هذا المشروع. لا تنتظر تحديثات جديدة.</string>
+    <string name="pulled_version">سُحب هذا الإصدار: %1$s</string>
+    <string name="pulled_app">سُحب هذا التطبيق: %1$s</string>
+    <string name="pulled_label">مسحوب</string>
     <string name="uninstall">إلغاء التثبيت</string>
     <string name="prov_released">تاريخ الإصدار</string>
     <string name="prov_download">التنزيل</string>

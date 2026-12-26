@@ -37,7 +37,7 @@ data class Apk(val name: String, val abi: String, val url: String, val size: Lon
 }
 
 internal fun spaceNeeded(size: Long, downloaded: Long): Long = (size - downloaded).coerceAtLeast(0L) + size + 20_000_000L
-data class Release(val tag: String, val date: String)
+data class Release(val tag: String, val date: String, val pulled: String? = null)
 
 data class AppArt(val banner: String?, val feature: String?, val icon: String?, val shots: List<String>) {
     val wall: String? get() = shots.firstOrNull() ?: feature ?: banner
@@ -76,12 +76,13 @@ data class App(
     val perms: List<String> = emptyList(),
     val trend: Int = 0,
     val code: Int? = null,
+    val pulled: String? = null,
 ) {
     val runsHere: Boolean get() = unsupported(this) == null
 }
 
 data class Pack(val id: String, val title: String, val repos: List<String>, val by: String? = null) {
-    val apps: List<App> get() = repos.mapNotNull { Catalog.byRepo(it) }
+    val apps: List<App> get() = listable(repos.mapNotNull { Catalog.byRepo(it) })
 }
 
 object Catalog {
@@ -148,11 +149,11 @@ object Catalog {
                     it.str("sha256"), it.optJSONObject("vt")?.let { v -> Scan(v.getInt("bad"), v.getInt("of"), v.getString("on")) },
                 )
             },
-            releases = o.getJSONArray("releases").objects().map { Release(it.getString("tag"), it.getString("date")) },
+            releases = o.getJSONArray("releases").objects().map { Release(it.getString("tag"), it.getString("date"), it.str("pulled")) },
             forkOf = o.str("forkOf"), parentStars = o.optInt("parentStars"), added = o.str("added"), basedOn = o.str("basedOn"),
             pushed = o.str("pushed"), downloads = o.optInt("downloads"),
             perms = o.optJSONArray("perms")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
-            trend = o.optInt("trend"), code = if (o.has("code")) o.getInt("code") else null,
+            trend = o.optInt("trend"), code = if (o.has("code")) o.getInt("code") else null, pulled = o.str("pulled"),
         )
     }
 
@@ -165,13 +166,13 @@ object Catalog {
         return visible.filter { (it.added ?: "") >= since }.sortedWith(compareByDescending<App> { it.added }.thenByDescending { it.stars })
     }
 
-    val visible: List<App> get() = apps.filter { (it.stars >= Prefs.minStars || it.parentStars >= Prefs.minStars) && shown(it) }
+    val visible: List<App> get() = listable(apps).filter { (it.stars >= Prefs.minStars || it.parentStars >= Prefs.minStars) && shown(it) }
 
     fun trending(): List<App> = visible.filter { it.trend > 0 }.sortedByDescending { it.trend }
 
     fun byCode(code: String): App? = apps.firstOrNull { it.code?.toString() == code }
 
-    fun forksOf(a: App): List<App> = apps.filter { it.forkOf == a.repo }
+    fun forksOf(a: App): List<App> = listable(apps).filter { it.forkOf == a.repo }
 
     fun byRepo(repo: String): App? = apps.firstOrNull { it.repo == repo }
 
@@ -228,7 +229,7 @@ object CatalogUpdate {
     }
 
     internal fun added(known: Set<String>, apps: List<App>) =
-        apps.filter { it.forkOf == null && it.repo.lowercase() !in known }.sortedByDescending { it.stars }
+        listable(apps).filter { it.forkOf == null && it.repo.lowercase() !in known }.sortedByDescending { it.stars }
 
     fun verify(data: ByteArray, sig: ByteArray): Boolean = runCatching {
         val key = java.security.KeyFactory.getInstance("EC")
@@ -742,8 +743,23 @@ object Images {
 }
 
 data class Installed(val versionCode: Long, val versionName: String?, val certs: Set<String>, val system: Boolean = false) {
-    fun behind(a: App): Boolean = versionCode < a.versionCode && !sameVersionName(versionName, a.versionName)
+    fun behind(a: App): Boolean = a.pulled == null && versionCode < a.versionCode && !sameVersionName(versionName, a.versionName)
 }
+
+internal data class PulledNote(val wholeApp: Boolean, val reason: String)
+
+internal fun pulledNote(a: App, installedVersionName: String?): PulledNote? {
+    a.pulled?.let { return PulledNote(true, it) }
+    val v = installedVersionName?.removePrefix("v") ?: return null
+    return a.releases.firstOrNull { it.pulled != null && it.tag.removePrefix("v") == v }?.pulled?.let { PulledNote(false, it) }
+}
+
+/** The installed version was pulled and what the catalog offers instead is older. */
+internal fun goBackFromPulled(a: App, i: Installed): Boolean =
+    pulledNote(a, i.versionName)?.wholeApp == false && !i.behind(a) &&
+        (i.versionCode > a.versionCode || isDowngrade(i.versionName, a.version))
+
+internal fun listable(apps: List<App>) = apps.filter { it.pulled == null }
 
 internal fun sameVersionName(a: String?, b: String?): Boolean {
     val x = a?.trim()?.removePrefix("v")?.removePrefix("V").orEmpty()

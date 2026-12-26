@@ -53,7 +53,7 @@ const token = new URLSearchParams(location.search).get("t") || "";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const mb = (n) => (n / 1e6).toFixed(1) + " MB";
-const labels = { installed: "Installed", update: "Update", installing: "Installing", failed: "Failed", held: "Held", asking: "Waiting on the TV", unsupported: "Won’t run" };
+const labels = { installed: "Installed", update: "Update", installing: "Installing", failed: "Failed", held: "Held", asking: "Waiting on the TV", pulled: "Pulled", unsupported: "Won’t run" };
 
 async function api(path, body) {
   const r = await fetch(path + (path.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(token), body ? { method: "POST", body: new URLSearchParams(body) } : {});
@@ -67,7 +67,7 @@ function row(a, action) {
   return `<div class="row">
     ${a.icon ? `<img src="${esc(a.icon)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
     <div class="t"><b>${esc(a.name)}</b><small>${a.code ? a.code + " · " : ""}${esc(a.note)}</small></div>
-    ${action ? `<button data-code="${a.code}" ${busy ? "disabled" : ""}>${esc(label)}${!a.state ? " · " + mb(a.size) : ""}</button>` : `<small>${esc(label)}</small>`}
+    ${action && a.state !== "pulled" ? `<button data-code="${a.code}" ${busy ? "disabled" : ""}>${esc(label)}${!a.state ? " · " + mb(a.size) : ""}</button>` : `<small>${esc(label)}</small>`}
   </div>`;
 }
 

@@ -111,6 +111,9 @@
     <string name="releases">Релизы</string>
     <string name="latest_month">Последний, %1$s</string>
     <string name="archived_note">Архивировано разработчиком. Дальнейших обновлений не будет.</string>
+    <string name="pulled_version">Эта версия отозвана: %1$s</string>
+    <string name="pulled_app">Это приложение отозвано: %1$s</string>
+    <string name="pulled_label">Отозвано</string>
     <string name="uninstall">Удалить</string>
     <string name="prov_released">Выпущено</string>
     <string name="prov_download">Загрузка</string>

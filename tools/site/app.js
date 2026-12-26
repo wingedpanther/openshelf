@@ -114,7 +114,7 @@ const weeks = fetch("new.json").then((r) => r.json()).catch(() => ({}));
 fetch("catalog.json").then((r) => r.json()).then(async (c) => {
   const w = (await weeks).weeks?.[0];
   if (w?.date === c.generated) state.fresh = new Set(w.repos);
-  state.all = c.apps.filter((a) => a.apks?.length);
+  state.all = c.apps.filter((a) => a.apks?.length && !a.pulled);
   state.apps = state.all.filter((a) => !a.forkOf);
   $("foot").textContent = `${c.apps.length.toLocaleString()} apps, checked ${date(c.generated)}. App names, art and releases come from each project’s GitHub repository. Open Shelf is open source under GPL-3.0.`;
   rooms(); render();
