@@ -1042,7 +1042,7 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
                 if ((Installer.jobs[app.id] as? Job.Failed)?.message?.let(Help::applies) == true) Pill(str(R.string.help_action), { showHelp = true }, icon = Icons.Help)
             }
             JobNote(app, Modifier.padding(top = 6.dp), helpButton = false)
-            StorageLine(app, installed)
+            if (installed != null || app.pulled == null) StorageLine(app, installed)
             val fork = remember(app.id) { Catalog.forksOf(app).maxByOrNull { it.date } }
             if (fork != null) ForkLine(fork) { openApp(fork.id) }
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(1.dp).background(C.Hair))
@@ -1076,7 +1076,9 @@ private fun AppPage(app: App, openApp: (String) -> Unit, handoff: FocusHandoff) 
                 }
             }
             FlowRow(
-                Modifier.padding(top = 14.dp).offset(x = (-4).dp),
+                Modifier.padding(top = 14.dp).offset(x = (-4).dp)
+                    // A pulled app that isn't installed has no button above, so focus lands here.
+                    .then(if (app.pulled != null && installed == null) Modifier.focusRequester(handoff.target).focusGroup() else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 val ignoring = acceptable != null && !Installer.busy(app.id)
