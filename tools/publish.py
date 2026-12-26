@@ -35,7 +35,7 @@ def weeks(meta, before, history):
         return past[:WEEKS]
     seen = {a["repo"].lower() for b in olds for a in b.get("apps", [])}
     fresh = [a["repo"] for a in sorted(meta["apps"], key=lambda a: -a.get("stars", 0))
-             if a["repo"].lower() not in seen and not a.get("forkOf") and a.get("apks")]
+             if a["repo"].lower() not in seen and not a.get("forkOf") and a.get("apks") and not a.get("pulled")]
     return ([{"date": meta["generated"], "repos": fresh}] + [w for w in past if w["date"] != meta["generated"]])[:WEEKS]
 
 def feed(meta, history):
@@ -45,7 +45,7 @@ def feed(meta, history):
     for w in history:
         for repo in w["repos"]:
             a = apps.get(repo)
-            if not a or not a.get("code"):
+            if not a or not a.get("code") or a.get("pulled"):
                 continue
             link = f"{SITE}#{a['code']}"
             note = (a.get("note") or "").strip()

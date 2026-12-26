@@ -303,6 +303,58 @@ def candidates(meta):
             out[full] = groups
     return out
 
+FALLBACK_TRIES = 5
+
+def pulled_reason(pulled, full, tag=None):
+    return pulled.get(f"{full}@{tag}" if tag else full)
+
+def releases_of(m):
+    nodes = [r for r in (m.get("releases") or {}).get("nodes") or [] if r]
+    rel = m.get("latestRelease")
+    return nodes if not rel or any(r["tagName"] == rel["tagName"] for r in nodes) else [rel] + nodes
+
+def unmatched_pulls(pulled, meta):
+    out = []
+    for key in pulled:
+        full, at, tag = key.partition("@")
+        m = meta.get(full)
+        if not m or at and tag not in {r["tagName"] for r in releases_of(m)}:
+            out.append(key)
+    return out
+
+def pull_mark(m, full, pulled):
+    """What a cached reading depends on: the repo's pulled keys, and the latest release when it has any."""
+    keys = sorted(k for k in pulled if k.partition("@")[0] == full)
+    return [(m.get("latestRelease") or {}).get("tagName"), *keys] if keys else []
+
+def fallbacks(m, full, pulled, before):
+    older = [r for r in releases_of(m)
+             if not r.get("isDraft") and not r.get("isPrerelease") and r["publishedAt"] < before["publishedAt"]
+             and recent(r) and pulled_reason(pulled, full, r["tagName"]) is None and apk_assets(r)]
+    return sorted(older, key=lambda r: r["publishedAt"], reverse=True)[:FALLBACK_TRIES]
+
+def first_tv(tried):
+    return next((t for t in tried if t.get("leanback")), None)
+
+def pick_build(tried, full, pulled):
+    """The TV build to offer, and why the whole app is pulled if it is."""
+    first = first_tv(tried)
+    if not first:
+        return None, None
+    whole = pulled_reason(pulled, full)
+    if whole is not None:
+        return first, whole
+    for t in tried[:tried.index(first)]:
+        reason = pulled_reason(pulled, full, t.get("tag"))
+        if reason is not None and "error" in t and t.get("tag") != first.get("tag"):
+            return first, reason
+    reason = pulled_reason(pulled, full, first.get("tag"))
+    if reason is None:
+        return first, None
+    good = next((t for t in tried if t.get("leanback") and first.get("cert") and t.get("cert") == first["cert"]
+                 and t.get("package") == first.get("package") and pulled_reason(pulled, full, t.get("tag")) is None), None)
+    return (good, None) if good else (first, reason)
+
 def release_for(m, tag):
     rel = m.get("latestRelease")
     if tag and (not rel or rel["tagName"] != tag):
@@ -510,9 +562,36 @@ def inspect_one(asset):
     facts["bytesRead"] = f.fetched
     return facts
 
+def read_release(tag, apks, tried):
+    """Read a release's APKs until one is a TV build, noting each in `tried`."""
+    for asset in apks[:3]:
+        for wait in (30, 60, 120, 0):
+            try:
+                facts = inspect_one(asset)
+                break
+            except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
+                if not wait or not transient(e):
+                    facts = e
+                    break
+                time.sleep(wait)
+            except Exception as e:
+                facts = e
+                break
+        if isinstance(facts, Exception):
+            e = facts
+            tried.append({"asset": asset["name"], "tag": tag, "error": str(e)[:200]})
+            continue
+        facts["asset"] = asset["name"]
+        facts["tag"] = tag
+        tried.append(facts)
+        if facts["leanback"]:
+            return True
+    return False
+
 def inspect(work: Path):
     meta = json.loads((work / "enrich.json").read_text())
     cands = candidates(meta)
+    pulled = OVERRIDES.get("pulled", {})
     out = work / "inspect.json"
     found = json.loads(out.read_text()) if out.exists() else {}
 
@@ -521,6 +600,9 @@ def inspect(work: Path):
         if tried is None or not any(t.get("leanback") for t in tried) and any("error" in t for t in tried):
             return True
         if any(t.get("leanback") and "perms" not in t for t in tried):
+            return True
+        mark = pull_mark(meta[full], full, pulled)
+        if next((t["pulls"] for t in tried if "pulls" in t), []) != mark or mark and any("error" in t for t in tried):
             return True
         tags = {t.get("tag") for t in tried} - {None}
         if not tags:
@@ -537,28 +619,18 @@ def inspect(work: Path):
     def work_on(full):
         tried = []
         for tag, apks in cands[full]:
-            for asset in apks[:3]:
-                for wait in (30, 60, 120, 0):
-                    try:
-                        facts = inspect_one(asset)
-                        break
-                    except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
-                        if not wait or not transient(e):
-                            facts = e
-                            break
-                        time.sleep(wait)
-                    except Exception as e:
-                        facts = e
-                        break
-                if isinstance(facts, Exception):
-                    e = facts
-                    tried.append({"asset": asset["name"], "tag": tag, "error": str(e)[:200]})
-                    continue
-                facts["asset"] = asset["name"]
-                facts["tag"] = tag
-                tried.append(facts)
-                if facts["leanback"]:
-                    return full, tried
+            if read_release(tag, apks, tried):
+                break
+        first = first_tv(tried)
+        if first and pulled_reason(pulled, full) is None and pulled_reason(pulled, full, first["tag"]) is not None:
+            for r in fallbacks(meta[full], full, pulled, release_for(meta[full], first["tag"])):
+                read_release(r["tagName"], apk_assets(r), tried)
+                if pick_build(tried, full, pulled)[1] is None:
+                    break
+        mark = pull_mark(meta[full], full, pulled)
+        if mark:
+            for t in tried:
+                t["pulls"] = mark
         return full, tried
 
     done = 0
@@ -701,9 +773,12 @@ def build(work: Path, out_path: Path):
     same_day = previous.get("generated") == TODAY.strftime("%Y-%m-%d")
     since = previous.get("trendSince") if same_day else previous.get("generated")
     trend_before = {x["repo"]: x.get("trend", 0) for x in before} if same_day else {}
-    by_pkg, by_parent = {}, {}
+    pulled = OVERRIDES.get("pulled", {})
+    for key in unmatched_pulls(pulled, meta):
+        log(f"warning: pulled key {key!r} matches no repo or release")
+    by_pkg, by_parent, withdrawn = {}, {}, []
     for full, tried in inspected.items():
-        tv = next((t for t in tried if t.get("leanback")), None)
+        tv, gone = pick_build(tried, full, pulled)
         if not tv or not tv.get("package") or not isinstance(tv.get("versionCode"), int):
             continue
         m = meta.get(full)
@@ -718,10 +793,19 @@ def build(work: Path, out_path: Path):
         rel = release_for(m, tv.get("tag"))
         if not rel or not rel.get("releaseAssets"):
             continue
+        first = first_tv(tried)
+        from_latest = release_for(m, first.get("tag")) is m.get("latestRelease")
         nodes = [r for r in (m.get("releases") or {}).get("nodes") or [] if r]
-        if rel is m.get("latestRelease"):
+        if from_latest:
             nodes = nodes[:5]
-        shipped = [r for r in nodes if not r["isPrerelease"] and not r["isDraft"] and (rel is m.get("latestRelease") or tv_named(r))]
+        shipped = [r for r in nodes if not r["isPrerelease"] and not r["isDraft"] and (from_latest or tv_named(r))]
+        history = shipped[:4]
+        extra = [r for r in releases_of(m) if not r.get("isDraft") and pulled_reason(pulled, full, r["tagName"]) is not None]
+        if tv is not first:
+            extra.append(rel)
+        extra = [r for r in extra if r["tagName"] not in {x["tagName"] for x in history}]
+        if extra:
+            history = sorted(history + extra, key=lambda r: r["publishedAt"], reverse=True)
         parent = meta.get(m.get("forkOf") or "") or {}
         picked = tv["asset"]
         assets = [a for a in (rel["releaseAssets"]["nodes"] or []) if a and a["name"].lower().endswith(".apk") and not SKIP_ASSET.search(a["name"])]
@@ -748,7 +832,8 @@ def build(work: Path, out_path: Path):
             "repo": full,
             "name": name,
             "package": tv["package"],
-            "versionCode": tv["versionCode"],
+            # Older Open Shelf decides updates by version code, so a fallback must never rank above what was pulled.
+            "versionCode": min(tv["versionCode"], first["versionCode"]) if isinstance(first.get("versionCode"), int) else tv["versionCode"],
             "versionName": tv.get("versionName"),
             "minSdk": tv.get("minSdk") if isinstance(tv.get("minSdk"), int) else None,
             "room": OVERRIDES["rooms"].get(full) or room_for(" ".join([desc, name, m["nameWithOwner"], tv["package"]] + topics)),
@@ -768,8 +853,12 @@ def build(work: Path, out_path: Path):
             "art": {k: v for k, v in a.items() if v and k != "title"},
             "apks": [{"name": x["name"], "abi": abi_of(x["name"]), "url": x["downloadUrl"], "size": x["size"],
                       **({"sha256": x["digest"][7:]} if (x.get("digest") or "").startswith("sha256:") else {})} for x in assets],
-            "releases": [{"tag": r["tagName"], "date": r["publishedAt"][:10]} for r in shipped][:4],
+            "releases": [{"tag": r["tagName"], "date": r["publishedAt"][:10],
+                          **({"pulled": pulled_reason(pulled, full, r["tagName"])} if pulled_reason(pulled, full, r["tagName"]) is not None else {})}
+                         for r in history],
         }
+        if gone is not None:
+            app["pulled"] = gone
         if app["licence"] == "NOASSERTION":
             app["licence"] = None
         if m.get("port") or m.get("variant"):
@@ -783,7 +872,13 @@ def build(work: Path, out_path: Path):
                 continue
             app["forkOf"] = m["forkOf"]
             app["parentStars"] = parent["stargazerCount"]
-            by_parent.setdefault(m["forkOf"], []).append(app)
+            if gone is None:
+                by_parent.setdefault(m["forkOf"], []).append(app)
+            else:
+                withdrawn.append(app)
+            continue
+        if gone is not None:
+            withdrawn.append(app)
             continue
         prev = by_pkg.get(app["package"])
         if prev is None or app["stars"] > prev["stars"]:
@@ -798,6 +893,7 @@ def build(work: Path, out_path: Path):
         apps.append(x)
     for fs in by_parent.values():
         apps.extend(sorted(fs, key=lambda x: (x["stars"], x["date"]), reverse=True)[:2])
+    apps.extend(withdrawn)
     taken = set(codes_before.values())
     for x in apps:
         added = seen_before.get(x["repo"]) if x["repo"] in seen_before else TODAY.strftime("%Y-%m-%d")
@@ -806,7 +902,7 @@ def build(work: Path, out_path: Path):
         if since and x["repo"] in stars_before:
             x["trend"] = trend_before.get(x["repo"], 0) + x["stars"] - stars_before[x["repo"]]
         x["code"] = codes_before.get(x["repo"]) or short_code(x["repo"], taken)
-    present = {x["repo"] for x in apps}
+    present = {x["repo"] for x in apps if "pulled" not in x}
     packs = [{**p, "repos": [r for r in p["repos"] if r in present]} for p in OVERRIDES.get("packs", [])]
     out = {"generated": TODAY.strftime("%Y-%m-%d"), "apps": apps, "packs": [p for p in packs if p["repos"]]}
     if since:
