@@ -81,10 +81,15 @@ class Helpers(unittest.TestCase):
         self.assertEqual(["o/r@2", "o/x", "o/x@v1"], crawl.unmatched_pulls(pulled, meta))
 
     def test_fallbacks_skip_drafts_prereleases_pulled_old_and_later_ones(self):
-        m = repo("o/r", [release("v6", 1), release("v7", 0), release("v5", 2, isDraft=True),
+        m = repo("o/r", [release("v7", 0), release("v6", 1), release("v5", 2, isDraft=True),
                          release("v4", 3, isPrerelease=True), release("v3", 4), release("v2", 5), release("v1", 2000)])
-        got = crawl.fallbacks(m, "o/r", {"o/r@v6": "a", "o/r@v3": "b"}, m["latestRelease"])
+        got = crawl.fallbacks(m, "o/r", {"o/r@v6": "a", "o/r@v3": "b"}, m["releases"]["nodes"][1])
         self.assertEqual(["v2"], [r["tagName"] for r in got])
+
+    def test_a_release_published_again_does_not_jump_the_queue(self):
+        m = repo("o/r", [release("v3", 1), release("v2", 9), release("v1", 5)])
+        got = crawl.fallbacks(m, "o/r", {}, m["latestRelease"])
+        self.assertEqual(["v2", "v1"], [r["tagName"] for r in got])
 
     def test_fallbacks_are_capped(self):
         m = repo("o/r", [release(f"v{n}", 30 - n) for n in range(12, 0, -1)])

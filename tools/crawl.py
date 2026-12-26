@@ -328,10 +328,12 @@ def pull_mark(m, full, pulled):
     return [(m.get("latestRelease") or {}).get("tagName"), *keys] if keys else []
 
 def fallbacks(m, full, pulled, before):
-    older = [r for r in releases_of(m)
-             if not r.get("isDraft") and not r.get("isPrerelease") and r["publishedAt"] < before["publishedAt"]
-             and recent(r) and pulled_reason(pulled, full, r["tagName"]) is None and apk_assets(r)]
-    return sorted(older, key=lambda r: r["publishedAt"], reverse=True)[:FALLBACK_TRIES]
+    """Releases that can stand in for `before`, in GitHub's newest-created-first order: a publish date can be later than a newer version's."""
+    listed = releases_of(m)
+    at = next((i for i, r in enumerate(listed) if r["tagName"] == before["tagName"]), 0)
+    return [r for r in listed[at + 1:]
+            if not r.get("isDraft") and not r.get("isPrerelease") and recent(r)
+            and pulled_reason(pulled, full, r["tagName"]) is None and apk_assets(r)][:FALLBACK_TRIES]
 
 def first_tv(tried):
     return next((t for t in tried if t.get("leanback")), None)
