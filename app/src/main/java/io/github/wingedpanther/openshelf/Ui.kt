@@ -318,6 +318,7 @@ fun InstallButton(app: App, modifier: Modifier = Modifier, solid: Boolean = true
     val fg = if (solid) C.OnInk else C.Ink
     val track = if (solid) C.OnInk.copy(alpha = 0.25f) else C.Hair2
     val job = Installer.jobs[app.id]
+    if (app.pulled != null && !Installer.busy(app.id)) return
     val ring: Float? = when (job) {
         is Job.Downloading -> job.fraction
         Job.Checking, is Job.Asking -> 0.15f

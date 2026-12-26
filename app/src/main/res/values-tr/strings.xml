@@ -107,6 +107,9 @@
     <string name="releases">Sürümler</string>
     <string name="latest_month">En son, %1$s</string>
     <string name="archived_note">Geliştiricisi tarafından arşivlendi. Yeni güncelleme beklemeyin.</string>
+    <string name="pulled_version">Bu sürüm geri çekildi: %1$s</string>
+    <string name="pulled_app">Bu uygulama geri çekildi: %1$s</string>
+    <string name="pulled_label">Geri çekildi</string>
     <string name="uninstall">Kaldır</string>
     <string name="prov_released">Yayınlanma</string>
     <string name="prov_download">İndir</string>

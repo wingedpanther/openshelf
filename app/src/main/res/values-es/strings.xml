@@ -107,6 +107,9 @@
     <string name="releases">Versiones</string>
     <string name="latest_month">Última, %1$s</string>
     <string name="archived_note">Archivada por su desarrollador. No se esperan más actualizaciones.</string>
+    <string name="pulled_version">Esta versión se ha retirado: %1$s</string>
+    <string name="pulled_app">Esta aplicación se ha retirado: %1$s</string>
+    <string name="pulled_label">Retirada</string>
     <string name="uninstall">Desinstalar</string>
     <string name="prov_released">Publicación</string>
     <string name="prov_download">Descarga</string>

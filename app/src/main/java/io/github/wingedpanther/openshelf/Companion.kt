@@ -116,6 +116,7 @@ object Companion {
             job is Job.Failed -> "failed"
             job is Job.Asking -> "asking"
             job is Job.Held -> "held"
+            a.pulled != null -> "pulled"
             installed != null && installed.behind(a) -> "update"
             installed != null -> "installed"
             !a.runsHere -> "unsupported"
@@ -161,10 +162,10 @@ object Companion {
         val hits = when {
             codes.isNotEmpty() -> codes.mapNotNull { Catalog.byCode(it) }
             words.isEmpty() -> Catalog.visible.take(30)
-            else -> Catalog.apps.filter { (all || Catalog.shown(it)) && matches(it) }
+            else -> listable(Catalog.apps).filter { (all || Catalog.shown(it)) && matches(it) }
                 .sortedWith(compareByDescending<App> { it.name.lowercase().contains(q.lowercase()) }.thenByDescending { it.stars }).take(30)
         }
-        val hidden = if (all || codes.isNotEmpty() || words.isEmpty()) 0 else Catalog.apps.count { !Catalog.shown(it) && matches(it) }
+        val hidden = if (all || codes.isNotEmpty() || words.isEmpty()) 0 else listable(Catalog.apps).count { !Catalog.shown(it) && matches(it) }
         return JSONObject().put("apps", JSONArray(hits.map { entry(ctx, it) })).put("hidden", hidden)
     }
 
@@ -173,6 +174,7 @@ object Companion {
         val repo = p["repo"]?.let { Direct.repoOf(it) }
         if (code != null) {
             val app = Catalog.byCode(code) ?: return JSONObject().put("ok", false).put("error", "unknown code")
+            if (app.pulled != null) return JSONObject().put("ok", false).put("error", "pulled")
             main.launch { asked.add(app.id); Installer.start(ctx, app) }
             return JSONObject().put("ok", true).put("name", app.name)
         }

@@ -23,7 +23,7 @@ object Direct {
     }
 
     suspend fun lookup(repo: String): App? {
-        Catalog.byRepo(repo)?.let { return it }
+        Catalog.apps.firstOrNull { it.repo.equals(repo, ignoreCase = true) }?.let { return it }
         apps[id(repo)]?.let { return it }
         val rel = GitHub.latest(repo) ?: return null
         if (rel.apks.isEmpty()) return null

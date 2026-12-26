@@ -107,6 +107,9 @@
     <string name="releases">Releases</string>
     <string name="latest_month">Latest, %1$s</string>
     <string name="archived_note">Archived by its developer. Don\'t expect more updates.</string>
+    <string name="pulled_version">This version was pulled: %1$s</string>
+    <string name="pulled_app">This app was pulled: %1$s</string>
+    <string name="pulled_label">Pulled</string>
     <string name="uninstall">Uninstall</string>
     <string name="prov_released">Released</string>
     <string name="prov_download">Download</string>
