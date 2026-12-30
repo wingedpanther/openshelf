@@ -94,7 +94,7 @@ Some TVs and operator boxes block installs that come from apps. Open Shelf gives
 
 Some operator boxes, like the Jio STB, block Android's install screen for every app, so nothing installs. [Shizuku](https://shizuku.rikka.app/) gets around this. It runs a helper with adb's rights. Open Shelf hands installs and updates to it, so they skip Android's install screen.
 
-1. Install Shizuku on the TV and start it with [Shizuku's setup guide](https://shizuku.rikka.app/guide/setup/). On most TVs that means an adb command from a computer or phone.
+1. Install Shizuku on the TV and start it with [Shizuku's setup guide](https://shizuku.rikka.app/guide/setup/). On most TVs that means an adb command from a computer or phone (using Termux).
 2. In Open Shelf, go to Settings > Install with and pick Shizuku. Allow Open Shelf when Shizuku asks.
 
 Install with has three choices:
