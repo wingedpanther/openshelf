@@ -13,7 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -36,7 +36,15 @@ def weeks(meta, before, history):
     seen = {a["repo"].lower() for b in olds for a in b.get("apps", [])}
     fresh = [a["repo"] for a in sorted(meta["apps"], key=lambda a: -a.get("stars", 0))
              if a["repo"].lower() not in seen and not a.get("forkOf") and a.get("apks")]
-    return ([{"date": meta["generated"], "repos": fresh}] + [w for w in past if w["date"] != meta["generated"]])[:WEEKS]
+    past = [w for w in past if w["date"] != meta["generated"]]
+    if past and week_of(past[0]["date"]) == week_of(meta["generated"]):
+        fresh = past[0]["repos"] + [r for r in fresh if r not in past[0]["repos"]]
+        past = past[1:]
+    return ([{"date": meta["generated"], "repos": fresh}] + past)[:WEEKS]
+
+def week_of(day):
+    d = date.fromisoformat(day[:10])
+    return d - timedelta(days=(d.weekday() - 1) % 7)
 
 def feed(meta, history):
     apps = {a["repo"]: a for a in meta["apps"]}
@@ -54,7 +62,7 @@ def feed(meta, history):
                          f"<description>{escape(text)}</description><pubDate>{stamp(w['date'])}</pubDate></item>")
     return ('<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel>'
             f"<title>Open Shelf: new Android TV apps</title><link>{SITE}</link>"
-            "<description>Android TV apps on GitHub that joined the Open Shelf list, checked every Monday.</description>"
+            "<description>Android TV apps on GitHub that joined the Open Shelf list, checked three times a week.</description>"
             f"<lastBuildDate>{stamp(meta['generated'])}</lastBuildDate>" + "".join(items) + "</channel></rss>\n")
 
 def main():

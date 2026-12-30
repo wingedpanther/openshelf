@@ -202,7 +202,7 @@ object Help {
 }
 
 object CatalogUpdate {
-    private const val BASE = "https://wingedpanther.github.io/openshelf/"
+    internal val BASES = listOf("https://openshelf-catalog.pages.dev/", "https://wingedpanther.github.io/openshelf/")
     private const val KEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAED2a7uym6JtB/aT5HoGy5eJWUiPD3LQ3oSgpJ9qLm/oLzZk5FqD741D1Lu8CW1F2gote9xH6iPxylektADgB75w=="
     private const val EVERY = 12 * 60 * 60 * 1000L
 
@@ -210,22 +210,30 @@ object CatalogUpdate {
 
     fun file(ctx: Context) = File(ctx.filesDir, "catalog.json")
 
+    private fun fetchFrom(ctx: Context, base: String): Boolean {
+        val latest = JSONObject(fetchText(base + "version.json")).getString("generated")
+        if (latest <= Catalog.generated) return false
+        val bytes = fetchBytes(base + "catalog.json")
+        val sig = android.util.Base64.decode(fetchText(base + "catalog.sig").trim(), android.util.Base64.DEFAULT)
+        if (!verify(bytes, sig)) error("bad signature")
+        if (JSONObject(String(bytes)).getString("generated") <= Catalog.generated) return false
+        val part = File(file(ctx).path + ".part")
+        part.writeBytes(bytes)
+        return part.renameTo(file(ctx))
+    }
+
     suspend fun check(ctx: Context) {
         val prefs = ctx.getSharedPreferences("catalog", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (now - prefs.getLong("at", 0) < EVERY) return
         val fresh = withContext(Dispatchers.IO) {
-            runCatching {
-                val latest = JSONObject(fetchText(BASE + "version.json")).getString("generated")
-                if (latest <= Catalog.generated) return@runCatching false
-                val bytes = fetchBytes(BASE + "catalog.json")
-                val sig = android.util.Base64.decode(fetchText(BASE + "catalog.sig").trim(), android.util.Base64.DEFAULT)
-                if (!verify(bytes, sig)) return@runCatching false
-                if (JSONObject(String(bytes)).getString("generated") <= Catalog.generated) return@runCatching false
-                val part = File(file(ctx).path + ".part")
-                part.writeBytes(bytes)
-                part.renameTo(file(ctx))
-            }.getOrNull()
+            var answered: Boolean? = null
+            for (base in BASES) {
+                val got = runCatching { fetchFrom(ctx, base) }.getOrNull() ?: continue
+                if (got) return@withContext true
+                answered = false
+            }
+            answered
         } ?: return
         prefs.edit().putLong("at", now).apply()
         if (!fresh) return

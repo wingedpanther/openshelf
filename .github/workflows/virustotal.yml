@@ -2,7 +2,7 @@ name: VirusTotal
 
 on:
   schedule:
-    - cron: "0 9 * * 0,2-6"
+    - cron: "0 9 * * 0,2,4,6"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
           VT_MINUTES: "120"
         timeout-minutes: 130
         run: |
-          curl -fsSL https://wingedpanther.github.io/openshelf/catalog.json -o "$RUNNER_TEMP/catalog.json"
+          curl -fsSL https://openshelf-catalog.pages.dev/catalog.json -o "$RUNNER_TEMP/catalog.json" || curl -fsSL https://wingedpanther.github.io/openshelf/catalog.json -o "$RUNNER_TEMP/catalog.json"
           python3 -I tools/scan.py "$RUNNER_TEMP/catalog.json" vt "$RUNNER_TEMP/catalog.json"
 
       - name: Keep VirusTotal results
